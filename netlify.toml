@@ -1,0 +1,7 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Publishes only the compiled CSS and JavaScript. Netlify does not run PHP, so
+# the Laravel pages themselves need a PHP host.
+[build]
+  command = "npm run build"
+  publish = "public/build"
