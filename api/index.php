@@ -49,6 +49,12 @@ if ((getenv('APP_DEBUG') ?: ($_ENV['APP_DEBUG'] ?? '')) === '') {
     $forceEnv('APP_DEBUG', 'false');
 }
 
+// Guard against trailing CR/whitespace in platform env vars (e.g. APP_KEY)
+$rawAppKey = getenv('APP_KEY') ?: ($_ENV['APP_KEY'] ?? '');
+if ($rawAppKey !== '' && trim($rawAppKey) !== $rawAppKey) {
+    $forceEnv('APP_KEY', trim($rawAppKey));
+}
+
 // Match dynamic Vercel host/protocol so Vite & asset URLs resolve cleanly
 if (! empty($_SERVER['HTTP_X_FORWARDED_HOST'])) {
     $proto = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? 'https';
