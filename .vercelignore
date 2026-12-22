@@ -1,5 +1,6 @@
 /vendor
 /node_modules
+/bootstrap/cache/*.php
 /database/database.sqlite
 /.git
 /storage/*.key
