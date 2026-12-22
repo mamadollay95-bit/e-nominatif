@@ -10,6 +10,7 @@
 /.idea
 /.nova
 /.phpunit.cache
+/.vercel
 /.vscode
 /.zed
 /auth.json
@@ -27,3 +28,6 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+.vercel
+.env*
