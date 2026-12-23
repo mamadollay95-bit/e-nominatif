@@ -36,7 +36,7 @@
                 <div class="text-xs uppercase tracking-wider font-semibold text-slate-600">Corporate Tax &amp; Compliance (CTXD)</div>
                 <h1 class="text-xl font-bold text-[#142038]">LEMBAR VERIFIKASI DAFTAR NOMINATIF PAJAK</h1>
                 <div class="text-xs text-slate-600 mt-0.5">
-                    Dasar Hukum: {{ $isPromosi ? 'PMK-02/PMK.03/2010 (Biaya Promosi Perusahaan)' : 'SE-27/PJ.22/1986 (Biaya Entertainment)' }}
+                    Kategori: {{ $isPromosi ? 'Biaya Promosi Perusahaan' : 'Biaya Entertainment' }}
                 </div>
             </div>
             <div class="text-right font-mono text-xs">
@@ -154,8 +154,8 @@
                         <div class="font-bold text-base text-[#142038] tabular-nums mt-0.5">{{ Format::rupiah($submission->total_amount) }}</div>
                     </div>
                     <div>
-                        <div class="text-slate-500">Dasar Regulasi</div>
-                        <div class="font-semibold text-slate-900 mt-0.5">{{ $isPromosi ? 'PMK-02/PMK.03/2010' : 'SE-27/PJ.22/1986' }}</div>
+                        <div class="text-slate-500">Kategori Biaya</div>
+                        <div class="font-semibold text-slate-900 mt-0.5">{{ $submission->categoryLabel() }}</div>
                     </div>
                 </div>
 

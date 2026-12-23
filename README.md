@@ -1,9 +1,6 @@
 # E-Nominatif — Verifikasi Biaya Promosi & Entertainment (Laravel)
 
-Aplikasi web full-stack berbasis **Laravel + Blade + Tailwind CSS + Alpine.js** untuk pengajuan, validasi lampiran, approval satu akun **PIC CTXD**, pencocokan key rekonsiliasi (`Kas Merah`, `Voucher MDAX`, `Ref/BPH`), penerbitan **Nomor Verifikasi Pajak (NVP)**, dan ekspor/impor CSV sesuai template pajak:
-
-- **Biaya Promosi Perusahaan:** PMK-02/PMK.03/2010
-- **Biaya Entertainment:** SE-27/PJ.22/1986
+Aplikasi web full-stack berbasis **Laravel + Blade + Tailwind CSS + Alpine.js** untuk pengajuan, validasi lampiran, approval satu akun **PIC CTXD**, pencocokan key rekonsiliasi (`Kas Merah`, `No. Invoice`, `No. Voucher / BPH`), penerbitan **Nomor Verifikasi Pajak (NVP)**, dan ekspor/impor CSV/Excel untuk **Biaya Promosi Perusahaan** & **Biaya Entertainment**.
 
 ---
 

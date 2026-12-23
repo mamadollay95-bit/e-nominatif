@@ -67,7 +67,7 @@
             <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5">
                 <div>
                     <h2 class="text-base font-bold text-[#142038]">1. Kategori &amp; Informasi Pengajuan</h2>
-                    <p class="text-xs text-slate-500">Pilih kategori biaya sesuai aturan PMK-02/PMK.03/2010 atau SE-27/PJ.22/1986.</p>
+                    <p class="text-xs text-slate-500">Pilih kategori biaya untuk pengajuan daftar nominatif.</p>
                 </div>
 
                 <div class="grid sm:grid-cols-2 gap-3">
@@ -75,13 +75,13 @@
                            :class="category === 'promosi' ? 'border-[#142038] bg-slate-50' : 'border-slate-200 hover:bg-slate-50/50'">
                         <input type="radio" name="category" value="promosi" x-model="category" class="sr-only">
                         <div class="font-semibold text-sm text-[#142038]">Biaya Promosi Perusahaan</div>
-                        <div class="text-xs text-slate-500 mt-0.5">PMK-02/PMK.03/2010 · NPWP/NIK, PPh &amp; Bupot</div>
+                        <div class="text-xs text-slate-500 mt-0.5">NPWP/NIK, PPh &amp; Bupot</div>
                     </label>
                     <label class="rounded-xl border p-3.5 cursor-pointer transition-colors"
                            :class="category === 'entertainment' ? 'border-[#C21833] bg-[#FCEEEF]/40' : 'border-slate-200 hover:bg-slate-50/50'">
                         <input type="radio" name="category" value="entertainment" x-model="category" class="sr-only">
                         <div class="font-semibold text-sm text-[#142038]">Biaya Entertainment</div>
-                        <div class="text-xs text-slate-500 mt-0.5">SE-27/PJ.22/1986 · Tempat, Relasi &amp; Perusahaan</div>
+                        <div class="text-xs text-slate-500 mt-0.5">Tempat, Relasi &amp; Perusahaan</div>
                     </label>
                 </div>
 

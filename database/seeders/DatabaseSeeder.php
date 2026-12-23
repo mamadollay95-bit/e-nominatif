@@ -268,8 +268,8 @@ class DatabaseSeeder extends Seeder
                 'kas_merah_no' => $kasMerah,
                 'invoice_no' => $invoiceNo,
                 'description' => $isPromosi
-                    ? 'Pengajuan daftar nominatif biaya promosi sesuai PMK-02/PMK.03/2010 untuk mendukung penetrasi pasar.'
-                    : 'Pengajuan daftar nominatif biaya entertainment relasi bisnis sesuai SE-27/PJ.22/1986.',
+                    ? 'Pengajuan daftar nominatif biaya promosi untuk mendukung penetrasi pasar.'
+                    : 'Pengajuan daftar nominatif biaya entertainment relasi bisnis.',
                 'submitter_id' => $submitter->id,
                 'submitter_name' => $submitter->name,
                 'department' => $submitter->department,

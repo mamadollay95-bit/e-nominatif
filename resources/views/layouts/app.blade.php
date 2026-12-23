@@ -114,7 +114,7 @@
 
 <footer class="border-t border-slate-200 bg-white py-4 text-xs text-slate-500 no-print">
     <div class="@yield('container_class', 'max-w-7xl') mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
-        <div>E-Nominatif — Verifikasi Biaya Promosi (PMK-02/PMK.03/2010) &amp; Entertainment (SE-27/PJ.22/1986)</div>
+        <div>E-Nominatif — Verifikasi Biaya Promosi &amp; Entertainment</div>
         <div>Corporate Tax &amp; Compliance (CTXD)</div>
     </div>
 </footer>
