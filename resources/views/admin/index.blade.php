@@ -206,7 +206,7 @@
                                class="mt-0.5 rounded border-slate-300">
                         <div>
                             <div class="text-xs font-semibold text-slate-800">Cegah Duplikat Key Rekonsiliasi</div>
-                            <div class="text-xs text-slate-500">Blokir duplikasi No. Kas Merah, Voucher MDAX, dan Ref/BPH pada pengajuan aktif.</div>
+                            <div class="text-xs text-slate-500">Blokir duplikasi No. Kas Merah dan No. Voucher / BPH pada pengajuan aktif.</div>
                         </div>
                     </label>
 

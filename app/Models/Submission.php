@@ -77,6 +77,7 @@ class Submission extends Model
         'title',
         'activity_date',
         'kas_merah_no',
+        'invoice_no',
         'description',
         'submitter_id',
         'submitter_name',

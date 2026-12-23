@@ -44,16 +44,16 @@ class CsvService
         'Status',
         'Pengaju',
         'No. Kas Merah',
-        'No. Voucher MDAX',
-        'No. Ref / BPH',
+        'No. Invoice',
+        'No. Voucher / BPH',
         'Nomor Verifikasi Pajak',
     ];
 
     public const SINGLE_SYSTEM_HEADERS = [
         'Kode Pengajuan',
         'No. Kas Merah',
-        'No. Voucher MDAX',
-        'No. Ref / BPH',
+        'No. Invoice',
+        'No. Voucher / BPH',
         'Nomor Verifikasi Pajak',
     ];
 
@@ -65,8 +65,8 @@ class CsvService
         'Pengaju',
         'Tanggal Kegiatan',
         'No. Kas Merah',
-        'No. Voucher MDAX',
-        'No. Ref / BPH',
+        'No. Invoice',
+        'No. Voucher / BPH',
         'Nomor Verifikasi Pajak',
         'Jumlah Baris Nominatif',
         'Total Nilai (Rp)',
@@ -167,8 +167,8 @@ class CsvService
                 $sub->submitter_name,
                 $sub->activity_date?->format('Y-m-d') ?? '',
                 $sub->kas_merah_no,
+                $sub->invoice_no ?? '',
                 $sub->voucher_mdax_no ?? '',
-                $sub->ref_bph_no ?? '',
                 $sub->verification_number ?? '',
                 $sub->recipients->count(),
                 $sub->total_amount,
@@ -198,8 +198,8 @@ class CsvService
                 $meta['full'],
                 $sub->submitter_name,
                 $sub->kas_merah_no,
+                $sub->invoice_no ?? '',
                 $sub->voucher_mdax_no ?? '',
-                $sub->ref_bph_no ?? '',
                 $sub->verification_number ?? '',
             ];
 
@@ -248,8 +248,8 @@ class CsvService
         $systemCols = [
             $submission->code,
             $submission->kas_merah_no,
+            $submission->invoice_no ?? '',
             $submission->voucher_mdax_no ?? '',
-            $submission->ref_bph_no ?? '',
             $submission->verification_number ?? '',
         ];
 

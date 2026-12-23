@@ -93,7 +93,7 @@
             {{-- Search --}}
             <div class="flex-1">
                 <input type="text" name="q" value="{{ $filters['q'] }}"
-                       placeholder="Cari kode, departemen, pengaju, Kas Merah, MDAX, Ref/BPH, atau NVP..."
+                       placeholder="Cari kode, departemen, pengaju, Kas Merah, Invoice, Voucher/BPH, atau NVP..."
                        class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#142038]/20 focus:border-[#142038]">
             </div>
 
@@ -189,8 +189,11 @@
                             </td>
                             <td class="px-4 py-3.5 text-xs font-mono text-slate-600 space-y-0.5">
                                 <div>KM: <span class="text-slate-900 font-medium">{{ $item->kas_merah_no }}</span></div>
+                                @if($item->invoice_no)
+                                    <div>INV: {{ $item->invoice_no }}</div>
+                                @endif
                                 @if($item->voucher_mdax_no)
-                                    <div>MDAX: {{ $item->voucher_mdax_no }}</div>
+                                    <div>Voucher/BPH: {{ $item->voucher_mdax_no }}</div>
                                 @endif
                                 @if($item->verification_number)
                                     <div class="text-emerald-700 font-semibold">{{ $item->verification_number }}</div>

@@ -227,6 +227,7 @@ class DatabaseSeeder extends Seeder
                 : $titlesEnt[($i - 1) % count($titlesEnt)];
 
             $kasMerah = sprintf('KM-%s-%04d', $actDate->format('Ym'), $i);
+            $invoiceNo = sprintf('INV/%s/%04d', $actDate->format('Ym'), $i);
             $hasValidation = in_array($status, [
                 Submission::STATUS_MENUNGGU_APPROVAL,
                 Submission::STATUS_DISETUJUI,
@@ -234,8 +235,8 @@ class DatabaseSeeder extends Seeder
                 Submission::STATUS_DIBATALKAN,
             ], true);
 
-            $voucherMdax = $hasValidation ? sprintf('MDAX-%s-%04d', $actDate->format('Y'), 100 + $i) : null;
-            $refBph = $hasValidation ? sprintf('BPH-%s-%04d', $actDate->format('m'), 200 + $i) : null;
+            $voucherMdax = $hasValidation ? sprintf('VCR/BPH-%s-%04d', $actDate->format('Y'), 100 + $i) : null;
+            $refBph = null;
 
             $nvp = null;
             if (in_array($status, [Submission::STATUS_TERVERIFIKASI, Submission::STATUS_DIBATALKAN], true)) {
@@ -261,6 +262,7 @@ class DatabaseSeeder extends Seeder
                 'title' => $title,
                 'activity_date' => $actDate->format('Y-m-d'),
                 'kas_merah_no' => $kasMerah,
+                'invoice_no' => $invoiceNo,
                 'description' => $isPromosi
                     ? 'Pengajuan daftar nominatif biaya promosi sesuai PMK-02/PMK.03/2010 untuk mendukung penetrasi pasar.'
                     : 'Pengajuan daftar nominatif biaya entertainment relasi bisnis sesuai SE-27/PJ.22/1986.',
@@ -409,7 +411,7 @@ class DatabaseSeeder extends Seeder
                     'action' => 'Validasi lampiran & key rekonsiliasi',
                     'from_status' => Submission::STATUS_MENUNGGU_VALIDASI,
                     'to_status' => Submission::STATUS_MENUNGGU_APPROVAL,
-                    'note' => "MDAX: {$voucherMdax} | Ref/BPH: {$refBph}",
+                    'note' => "No. Voucher / BPH: {$voucherMdax}",
                     'created_at' => $validatedAt,
                 ]);
             }
@@ -470,6 +472,7 @@ class DatabaseSeeder extends Seeder
             'title' => 'Contoh Input L11A — Daftar Biaya Promosi (Coretax)',
             'activity_date' => '2023-03-21',
             'kas_merah_no' => 'KM-L11A-PROMO-01',
+            'invoice_no' => 'INV/2023/03/0033',
             'description' => 'Data contoh sesuai template resmi DJP Coretax L11A Biaya Promosi (NPWP SPT 0010695997058000, Tahun Pajak 2023).',
             'submitter_id' => $submitter->id,
             'submitter_name' => $submitter->name,
@@ -536,6 +539,7 @@ class DatabaseSeeder extends Seeder
             'title' => 'Contoh Input L11A — Daftar Biaya Entertainment (Coretax)',
             'activity_date' => '2023-03-21',
             'kas_merah_no' => 'KM-L11A-ENT-01',
+            'invoice_no' => 'INV/2023/03/0034',
             'description' => 'Data contoh sesuai template resmi DJP Coretax L11A Biaya Entertainment (NPWP SPT 0010695997058000).',
             'submitter_id' => $submitter->id,
             'submitter_name' => $submitter->name,

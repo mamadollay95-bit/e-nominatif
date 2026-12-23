@@ -173,12 +173,12 @@
                         <div class="font-mono text-xs font-bold text-slate-900 mt-0.5">{{ $submission->kas_merah_no }}</div>
                     </div>
                     <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-3">
-                        <div class="text-[11px] text-slate-500">No. Voucher MDAX</div>
-                        <div class="font-mono text-xs font-bold text-slate-900 mt-0.5">{{ $submission->voucher_mdax_no ?: '-' }}</div>
+                        <div class="text-[11px] text-slate-500">No. Invoice</div>
+                        <div class="font-mono text-xs font-bold text-slate-900 mt-0.5">{{ $submission->invoice_no ?: '-' }}</div>
                     </div>
                     <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-3">
-                        <div class="text-[11px] text-slate-500">No. Ref / BPH</div>
-                        <div class="font-mono text-xs font-bold text-slate-900 mt-0.5">{{ $submission->ref_bph_no ?: '-' }}</div>
+                        <div class="text-[11px] text-slate-500">No. Voucher / BPH</div>
+                        <div class="font-mono text-xs font-bold text-slate-900 mt-0.5">{{ $submission->voucher_mdax_no ?: '-' }}</div>
                     </div>
                     <div class="rounded-xl {{ $submission->verification_number ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200/70' }} border p-3">
                         <div class="text-[11px] {{ $submission->verification_number ? 'text-emerald-700' : 'text-slate-500' }}">Nomor Verifikasi Pajak (NVP)</div>
@@ -380,21 +380,15 @@
                 <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
                     <div>
                         <h2 class="text-base font-bold text-[#142038]">Panel Verifikasi PIC CTXD</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Alur 1 akun: validasi lampiran, isi key MDAX &amp; Ref/BPH, lalu simpan atau langsung terbitkan NVP.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Alur 1 akun: validasi lampiran, isi No. Voucher / BPH (opsional), lalu simpan atau langsung terbitkan NVP.</p>
                     </div>
 
                     <form method="POST" action="{{ route('submissions.validate', $submission) }}" class="space-y-3">
                         @csrf
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">No. Voucher MDAX *</label>
-                            <input type="text" name="voucher_mdax_no" required value="{{ old('voucher_mdax_no', $submission->voucher_mdax_no) }}"
-                                   placeholder="Contoh: MDAX-2026-0199"
-                                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">No. Ref / BPH *</label>
-                            <input type="text" name="ref_bph_no" required value="{{ old('ref_bph_no', $submission->ref_bph_no) }}"
-                                   placeholder="Contoh: BPH-12-0299"
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">No. Voucher / BPH (Opsional)</label>
+                            <input type="text" name="voucher_mdax_no" value="{{ old('voucher_mdax_no', $submission->voucher_mdax_no) }}"
+                                   placeholder="Contoh: VCR/BPH-2026-0199"
                                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono">
                         </div>
                         <div>

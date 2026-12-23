@@ -96,6 +96,7 @@ class SubmissionController extends Controller
             'department' => ['nullable', 'string', 'max:120'],
             'activity_date' => ['required', 'date'],
             'kas_merah_no' => ['required', 'string', 'max:100'],
+            'invoice_no' => ['nullable', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:2000'],
             'recipients' => ['required', 'array', 'min:1'],
             'attachments.*' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
@@ -147,6 +148,7 @@ class SubmissionController extends Controller
                 'title' => $autoTitle,
                 'activity_date' => $validated['activity_date'],
                 'kas_merah_no' => trim($validated['kas_merah_no']),
+                'invoice_no' => trim((string) ($validated['invoice_no'] ?? '')) ?: null,
                 'description' => $validated['description'] ?? null,
                 'submitter_id' => $user->id,
                 'submitter_name' => $user->name,
@@ -256,6 +258,7 @@ class SubmissionController extends Controller
             'department' => ['nullable', 'string', 'max:120'],
             'activity_date' => ['required', 'date'],
             'kas_merah_no' => ['required', 'string', 'max:100'],
+            'invoice_no' => ['nullable', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:2000'],
             'recipients' => ['required', 'array', 'min:1'],
             'remove_attachment_ids' => ['nullable', 'array'],
@@ -324,6 +327,7 @@ class SubmissionController extends Controller
                 'department' => $department,
                 'activity_date' => $validated['activity_date'],
                 'kas_merah_no' => trim($validated['kas_merah_no']),
+                'invoice_no' => trim((string) ($validated['invoice_no'] ?? '')) ?: null,
                 'description' => $validated['description'] ?? null,
                 'total_amount' => array_sum(array_column($recipientsData, 'nominal')),
                 'status' => $newStatus,
@@ -423,25 +427,23 @@ class SubmissionController extends Controller
 
         $settings = SystemSetting::current();
         $validated = $request->validate([
-            'voucher_mdax_no' => ['required', 'string', 'max:100'],
-            'ref_bph_no' => ['required', 'string', 'max:100'],
+            'voucher_mdax_no' => ['nullable', 'string', 'max:100'],
             'approve_and_issue' => ['nullable', 'boolean'],
             'custom_verification_number' => ['nullable', 'string', 'max:120'],
-        ], [
-            'voucher_mdax_no.required' => 'Nomor Voucher MDAX wajib diisi.',
-            'ref_bph_no.required' => 'Nomor Ref / BPH wajib diisi.',
         ]);
 
-        $this->compliance->assertNoDuplicateKey('voucher_mdax_no', $validated['voucher_mdax_no'], $submission->id, $settings, 'Nomor Voucher MDAX', 'voucher_mdax_no');
-        $this->compliance->assertNoDuplicateKey('ref_bph_no', $validated['ref_bph_no'], $submission->id, $settings, 'Nomor Ref / BPH', 'ref_bph_no');
+        $voucherNo = trim((string) ($validated['voucher_mdax_no'] ?? ''));
+        if ($voucherNo !== '') {
+            $this->compliance->assertNoDuplicateKey('voucher_mdax_no', $voucherNo, $submission->id, $settings, 'Nomor Voucher / BPH', 'voucher_mdax_no');
+        }
 
         $approveAndIssue = $request->boolean('approve_and_issue');
         $customNvp = $validated['custom_verification_number'] ?? null;
 
-        DB::transaction(function () use ($user, $submission, $validated, $approveAndIssue, $customNvp) {
+        DB::transaction(function () use ($user, $submission, $voucherNo, $approveAndIssue, $customNvp) {
             $submission->update([
-                'voucher_mdax_no' => trim($validated['voucher_mdax_no']),
-                'ref_bph_no' => trim($validated['ref_bph_no']),
+                'voucher_mdax_no' => $voucherNo !== '' ? $voucherNo : null,
+                'ref_bph_no' => null,
                 'validated_at' => now(),
                 'status' => Submission::STATUS_MENUNGGU_APPROVAL,
             ]);
@@ -452,7 +454,7 @@ class SubmissionController extends Controller
                 'Validasi lampiran & key rekonsiliasi',
                 Submission::STATUS_MENUNGGU_VALIDASI,
                 Submission::STATUS_MENUNGGU_APPROVAL,
-                "MDAX: {$submission->voucher_mdax_no} | Ref/BPH: {$submission->ref_bph_no}"
+                $voucherNo !== '' ? "No. Voucher / BPH: {$voucherNo}" : 'Validasi lampiran (tanpa No. Voucher / BPH).'
             );
 
             if ($approveAndIssue) {
@@ -825,8 +827,8 @@ class SubmissionController extends Controller
                     ->orWhereRaw("LOWER(COALESCE(department, '')) LIKE ?", [$like])
                     ->orWhereRaw('LOWER(submitter_name) LIKE ?', [$like])
                     ->orWhereRaw('LOWER(kas_merah_no) LIKE ?', [$like])
+                    ->orWhereRaw("LOWER(COALESCE(invoice_no, '')) LIKE ?", [$like])
                     ->orWhereRaw("LOWER(COALESCE(voucher_mdax_no, '')) LIKE ?", [$like])
-                    ->orWhereRaw("LOWER(COALESCE(ref_bph_no, '')) LIKE ?", [$like])
                     ->orWhereRaw("LOWER(COALESCE(verification_number, '')) LIKE ?", [$like]);
             });
         }

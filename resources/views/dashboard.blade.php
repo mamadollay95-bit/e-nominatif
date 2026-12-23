@@ -21,7 +21,7 @@
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
             <form method="GET" action="{{ route('submissions.index') }}" class="flex items-center gap-2">
                 <div class="relative flex-1 sm:w-72">
-                    <input type="text" name="q" placeholder="Cari Kas Merah, MDAX, Ref/BPH, NVP..."
+                    <input type="text" name="q" placeholder="Cari Kas Merah, Invoice, Voucher/BPH, NVP..."
                            class="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#142038]/20 focus:border-[#142038]">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>

@@ -85,7 +85,7 @@
                     </label>
                 </div>
 
-                <div class="grid sm:grid-cols-3 gap-4">
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">
                             Department <span class="text-[11px] font-normal text-slate-400">(dari akun user)</span>
@@ -113,7 +113,14 @@
                                placeholder="Contoh: KM-202612-0033"
                                class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono">
                     </div>
-                    <div class="sm:col-span-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">No. Invoice</label>
+                        <input type="text" name="invoice_no"
+                               value="{{ old('invoice_no', $submission?->invoice_no) }}"
+                               placeholder="Contoh: INV/2026/12/001"
+                               class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono">
+                    </div>
+                    <div class="sm:col-span-2 lg:col-span-4">
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan / Tujuan Pengajuan</label>
                         <textarea name="description" rows="2"
                                   class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"

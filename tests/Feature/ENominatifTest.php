@@ -73,12 +73,13 @@ class ENominatifTest extends TestCase
 
         $pdf = UploadedFile::fake()->create('invoice.pdf', 100, 'application/pdf');
 
-        // 1. User creates and submits Promosi submission (without Judul, using user Department)
+        // 1. User creates and submits Promosi submission with No. Invoice
         $this->actingAs($submitter)->post('/submissions', [
             'category' => 'promosi',
             'department' => $submitter->department,
             'activity_date' => '2026-12-20',
             'kas_merah_no' => 'KM-TEST-9001',
+            'invoice_no' => 'INV/TEST/9001',
             'description' => 'Pengujian workflow',
             'submit_immediately' => '1',
             'attachment_types' => [0 => 'invoice'],
@@ -100,17 +101,25 @@ class ENominatifTest extends TestCase
 
         $submission = Submission::query()->where('kas_merah_no', 'KM-TEST-9001')->firstOrFail();
         $this->assertSame(Submission::STATUS_MENUNGGU_VALIDASI, $submission->status);
+        $this->assertSame('INV/TEST/9001', $submission->invoice_no);
         $this->assertSame(12500000, $submission->total_amount);
 
-        // 2. PIC CTXD runs 1-click Validate, Approve & Terbitkan NVP
+        // Verify detail page has No. Invoice, No. Voucher / BPH, and does not show removed No. Ref / BPH
+        $this->actingAs($pic)->get("/submissions/{$submission->id}")
+            ->assertStatus(200)
+            ->assertSee('No. Invoice')
+            ->assertSee('INV/TEST/9001')
+            ->assertSee('No. Voucher / BPH (Opsional)')
+            ->assertDontSee('No. Ref / BPH');
+
+        // 2. PIC CTXD runs 1-click Validate, Approve & Terbitkan NVP WITHOUT No. Voucher / BPH (optional)
         $this->actingAs($pic)->post("/submissions/{$submission->id}/validate", [
-            'voucher_mdax_no' => 'MDAX-TEST-9001',
-            'ref_bph_no' => 'BPH-TEST-9001',
             'approve_and_issue' => '1',
         ])->assertRedirect();
 
         $submission->refresh();
         $this->assertSame(Submission::STATUS_TERVERIFIKASI, $submission->status);
+        $this->assertNull($submission->voucher_mdax_no);
         $this->assertNotNull($submission->verification_number);
         $this->assertStringStartsWith('NVP/CTL/', $submission->verification_number);
 
