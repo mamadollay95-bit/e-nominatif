@@ -25,6 +25,10 @@
             </div>
 
             <div class="w-14 h-1 rounded-full bg-[#C21833]"></div>
+
+            <h1 class="text-xl sm:text-2xl font-semibold leading-snug text-slate-100">
+                Verifikasi Biaya Promosi &amp; Entertainment dalam Satu Alur Terkendali
+            </h1>
         </div>
     </div>
 
