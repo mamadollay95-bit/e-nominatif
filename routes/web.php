@@ -18,25 +18,32 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'role'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/dashboard/tb', [DashboardController::class, 'updateTb'])
+        ->middleware('role:pic,admin')
+        ->name('dashboard.tb.update');
 
     // CSV Templates & Exports
     Route::get('/submissions/export', [SubmissionController::class, 'export'])->name('submissions.export');
     Route::get('/submissions/template/{category}', [SubmissionController::class, 'downloadTemplate'])->name('submissions.template');
-    Route::post('/submissions/import-csv', [SubmissionController::class, 'importCsv'])->name('submissions.import-csv');
 
-    // Submissions CRUD & Workflow
+    // Submissions Write Routes (forbidden for Unit Head read-only role)
+    Route::middleware('role:user,pic,approver,admin')->group(function () {
+        Route::post('/submissions/import-csv', [SubmissionController::class, 'importCsv'])->name('submissions.import-csv');
+        Route::get('/submissions/create', [SubmissionController::class, 'create'])->name('submissions.create');
+        Route::post('/submissions', [SubmissionController::class, 'store'])->name('submissions.store');
+        Route::get('/submissions/{submission}/edit', [SubmissionController::class, 'edit'])->name('submissions.edit');
+        Route::put('/submissions/{submission}', [SubmissionController::class, 'update'])->name('submissions.update');
+        Route::delete('/submissions/{submission}', [SubmissionController::class, 'destroy'])->name('submissions.destroy');
+        Route::post('/submissions/{submission}/submit', [SubmissionController::class, 'submit'])->name('submissions.submit');
+    });
+
+    // Submissions Read Routes (accessible by all authenticated roles including Unit Head)
     Route::get('/submissions', [SubmissionController::class, 'index'])->name('submissions.index');
-    Route::get('/submissions/create', [SubmissionController::class, 'create'])->name('submissions.create');
-    Route::post('/submissions', [SubmissionController::class, 'store'])->name('submissions.store');
     Route::get('/submissions/{submission}', [SubmissionController::class, 'show'])->name('submissions.show');
-    Route::get('/submissions/{submission}/edit', [SubmissionController::class, 'edit'])->name('submissions.edit');
-    Route::put('/submissions/{submission}', [SubmissionController::class, 'update'])->name('submissions.update');
-    Route::delete('/submissions/{submission}', [SubmissionController::class, 'destroy'])->name('submissions.destroy');
     Route::get('/submissions/{submission}/export', [SubmissionController::class, 'exportSingle'])->name('submissions.export-single');
     Route::get('/submissions/{submission}/export-xml', [SubmissionController::class, 'exportCoretaxXml'])->name('submissions.export-xml');
 
     // Workflow Transitions
-    Route::post('/submissions/{submission}/submit', [SubmissionController::class, 'submit'])->name('submissions.submit');
     Route::post('/submissions/{submission}/validate', [SubmissionController::class, 'validateSubmission'])
         ->middleware('role:pic,admin')
         ->name('submissions.validate');

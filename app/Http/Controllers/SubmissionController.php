@@ -61,6 +61,10 @@ class SubmissionController extends Controller
 
     public function create(Request $request): View
     {
+        if (! $request->user()->canCreateOrEdit()) {
+            abort(403, 'Akun Unit Head hanya memiliki akses pantau / mengetahui.');
+        }
+
         $category = $request->string('category', Submission::CATEGORY_PROMOSI)->toString();
         if (! in_array($category, [Submission::CATEGORY_PROMOSI, Submission::CATEGORY_ENTERTAINMENT], true)) {
             $category = Submission::CATEGORY_PROMOSI;
@@ -71,6 +75,7 @@ class SubmissionController extends Controller
             'defaultCategory' => $category,
             'promosiTypes' => MasterItem::listByType(MasterItem::TYPE_PROMOSI),
             'entertainmentTypes' => MasterItem::listByType(MasterItem::TYPE_ENTERTAINMENT),
+            'departments' => MasterItem::listByType(MasterItem::TYPE_DEPARTMENT),
             'settings' => SystemSetting::current(),
             'initialRecipients' => [],
         ]);
@@ -80,11 +85,15 @@ class SubmissionController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
+        if (! $user->canCreateOrEdit()) {
+            abort(403, 'Akun Unit Head hanya memiliki akses pantau / mengetahui.');
+        }
+
         $settings = SystemSetting::current();
 
         $validated = $request->validate([
             'category' => ['required', 'in:promosi,entertainment'],
-            'title' => ['required', 'string', 'max:200'],
+            'department' => ['nullable', 'string', 'max:120'],
             'activity_date' => ['required', 'date'],
             'kas_merah_no' => ['required', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:2000'],
@@ -92,7 +101,6 @@ class SubmissionController extends Controller
             'attachments.*' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             'attachment_types.*' => ['nullable', 'in:invoice,surat,pendukung'],
         ], [
-            'title.required' => 'Judul pengajuan wajib diisi.',
             'activity_date.required' => 'Tanggal kegiatan wajib diisi.',
             'kas_merah_no.required' => 'Nomor Kas Merah wajib diisi.',
             'recipients.required' => 'Minimal harus ada 1 baris penerima pada daftar nominatif.',
@@ -129,16 +137,20 @@ class SubmissionController extends Controller
             $totalAmount = array_sum(array_column($recipientsData, 'nominal'));
             $status = $submitImmediately ? Submission::STATUS_MENUNGGU_VALIDASI : Submission::STATUS_DRAFT;
 
+            $department = trim((string) ($validated['department'] ?? '')) ?: $user->department;
+            $autoTitle = ($validated['category'] === Submission::CATEGORY_PROMOSI ? 'Biaya Promosi' : 'Biaya Entertainment')
+                .' — '.trim($validated['kas_merah_no']);
+
             $submission = Submission::query()->create([
                 'code' => Submission::generateNextCode(),
                 'category' => $validated['category'],
-                'title' => trim($validated['title']),
+                'title' => $autoTitle,
                 'activity_date' => $validated['activity_date'],
                 'kas_merah_no' => trim($validated['kas_merah_no']),
                 'description' => $validated['description'] ?? null,
                 'submitter_id' => $user->id,
                 'submitter_name' => $user->name,
-                'department' => $user->department,
+                'department' => $department,
                 'total_amount' => $totalAmount,
                 'status' => $status,
                 'submitted_at' => $submitImmediately ? now() : null,
@@ -226,6 +238,7 @@ class SubmissionController extends Controller
             'defaultCategory' => $submission->category,
             'promosiTypes' => MasterItem::listByType(MasterItem::TYPE_PROMOSI),
             'entertainmentTypes' => MasterItem::listByType(MasterItem::TYPE_ENTERTAINMENT),
+            'departments' => MasterItem::listByType(MasterItem::TYPE_DEPARTMENT),
             'settings' => SystemSetting::current(),
             'initialRecipients' => $initialRecipients,
         ]);
@@ -240,7 +253,7 @@ class SubmissionController extends Controller
 
         $validated = $request->validate([
             'category' => ['required', 'in:promosi,entertainment'],
-            'title' => ['required', 'string', 'max:200'],
+            'department' => ['nullable', 'string', 'max:120'],
             'activity_date' => ['required', 'date'],
             'kas_merah_no' => ['required', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:2000'],
@@ -301,9 +314,14 @@ class SubmissionController extends Controller
                 $submission->recipients()->create($row);
             }
 
+            $department = trim((string) ($validated['department'] ?? '')) ?: ($submission->department ?: $user->department);
+            $autoTitle = ($validated['category'] === Submission::CATEGORY_PROMOSI ? 'Biaya Promosi' : 'Biaya Entertainment')
+                .' — '.trim($validated['kas_merah_no']);
+
             $submission->update([
                 'category' => $validated['category'],
-                'title' => trim($validated['title']),
+                'title' => $autoTitle,
+                'department' => $department,
                 'activity_date' => $validated['activity_date'],
                 'kas_merah_no' => trim($validated['kas_merah_no']),
                 'description' => $validated['description'] ?? null,
@@ -804,6 +822,7 @@ class SubmissionController extends Controller
             $query->where(function (Builder $sub) use ($like) {
                 $sub->whereRaw('LOWER(code) LIKE ?', [$like])
                     ->orWhereRaw('LOWER(title) LIKE ?', [$like])
+                    ->orWhereRaw("LOWER(COALESCE(department, '')) LIKE ?", [$like])
                     ->orWhereRaw('LOWER(submitter_name) LIKE ?', [$like])
                     ->orWhereRaw('LOWER(kas_merah_no) LIKE ?', [$like])
                     ->orWhereRaw("LOWER(COALESCE(voucher_mdax_no, '')) LIKE ?", [$like])
@@ -813,7 +832,9 @@ class SubmissionController extends Controller
         }
 
         $status = trim($request->string('status')->toString());
-        if ($status !== '' && array_key_exists($status, Submission::STATUS_META)) {
+        if ($status === 'approval_queue') {
+            $query->whereIn('status', [Submission::STATUS_MENUNGGU_VALIDASI, Submission::STATUS_MENUNGGU_APPROVAL]);
+        } elseif ($status !== '' && array_key_exists($status, Submission::STATUS_META)) {
             $query->where('status', $status);
         }
 
@@ -837,6 +858,10 @@ class SubmissionController extends Controller
 
     private function authorizeEdit(User $user, Submission $submission): void
     {
+        if (! $user->canCreateOrEdit()) {
+            abort(403, 'Akun Unit Head hanya memiliki akses pantau / mengetahui.');
+        }
+
         if (! $submission->isEditable()) {
             abort(403, 'Pengajuan hanya dapat diubah saat berstatus Draft atau Perlu Revisi.');
         }

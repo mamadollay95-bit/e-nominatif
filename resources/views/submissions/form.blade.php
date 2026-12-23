@@ -85,13 +85,17 @@
                     </label>
                 </div>
 
-                <div class="grid sm:grid-cols-2 gap-4">
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Pengajuan *</label>
-                        <input type="text" name="title" required
-                               value="{{ old('title', $submission?->title) }}"
-                               placeholder="Contoh: Kampanye Iklan Digital Q2 atau Jamuan Relasi PT Mitra"
-                               class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm">
+                <div class="grid sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">
+                            Department <span class="text-[11px] font-normal text-slate-400">(dari akun user)</span>
+                        </label>
+                        @php
+                            $currentDept = old('department', $submission?->department ?? auth()->user()->department);
+                        @endphp
+                        <input type="text" name="department" readonly
+                               value="{{ $currentDept }}"
+                               class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm font-medium text-slate-700 cursor-not-allowed">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Kegiatan *</label>
@@ -109,7 +113,7 @@
                                placeholder="Contoh: KM-202612-0033"
                                class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono">
                     </div>
-                    <div class="sm:col-span-2">
+                    <div class="sm:col-span-3">
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan / Tujuan Pengajuan</label>
                         <textarea name="description" rows="2"
                                   class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"

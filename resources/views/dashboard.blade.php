@@ -13,7 +13,8 @@
         <div>
             <h1 class="text-2xl font-bold text-[#142038] tracking-tight">Dashboard Verifikasi E-Nominatif</h1>
             <p class="text-sm text-slate-500 mt-0.5">
-                Selamat datang, <span class="font-semibold text-slate-700">{{ $user->name }}</span> ({{ $user->roleLabel() }} · {{ $user->department }}).
+                Selamat datang, <span class="font-semibold text-slate-700">{{ $user->name }}</span>
+                ({{ $user->roleLabel() }} · {{ $user->department }}){{ $user->isUnitHead() ? ' — Mode Pantau / Mengetahui' : '' }}.
             </p>
         </div>
 
@@ -30,15 +31,17 @@
                     Cari
                 </button>
             </form>
-            <a href="{{ route('submissions.create') }}"
-               class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#C21833] hover:bg-[#A6132A] text-white text-sm font-semibold transition-colors">
-                + Buat Pengajuan
-            </a>
+            @if($user->canCreateOrEdit())
+                <a href="{{ route('submissions.create') }}"
+                   class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#C21833] hover:bg-[#A6132A] text-white text-sm font-semibold transition-colors">
+                    + Buat Pengajuan
+                </a>
+            @endif
         </div>
     </div>
 
-    {{-- 6 Status Cards (Clickable Filter) --}}
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+    {{-- 4 Status Cards (Draft, Menunggu Approval, Terverifikasi, Revisi) --}}
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         @foreach($cards as $card)
             <a href="{{ route('submissions.index', ['status' => $card['status']]) }}"
                class="rounded-xl border {{ $card['accent'] }} p-4 hover:shadow-sm transition-all flex flex-col justify-between">
@@ -51,14 +54,18 @@
         @endforeach
     </div>
 
-    {{-- Middle Grid: Action Queue & Verified Amount Breakdown --}}
-    <div class="grid lg:grid-cols-12 gap-6">
-        {{-- Action Queue --}}
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5">
+    {{-- Middle Grid: Action/Monitoring Queue & Nominal Terverifikasi vs Nilai TB --}}
+    <div class="grid lg:grid-cols-12 gap-6 items-start">
+        {{-- Queue --}}
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5">
             <div class="flex items-center justify-between mb-4">
                 <div>
-                    <h2 class="text-base font-bold text-[#142038]">Perlu Tindakan Anda</h2>
-                    <p class="text-xs text-slate-500">Antrean prioritas sesuai peran {{ $user->roleLabel() }} (maks. 5 item).</p>
+                    <h2 class="text-base font-bold text-[#142038]">
+                        {{ $user->isUnitHead() ? 'Pemantauan Pengajuan' : 'Perlu Tindakan Anda' }}
+                    </h2>
+                    <p class="text-xs text-slate-500">
+                        {{ $user->isUnitHead() ? 'Daftar pantau status pengajuan (akses mengetahui).' : "Antrean prioritas sesuai peran {$user->roleLabel()} (maks. 5 item)." }}
+                    </p>
                 </div>
                 <a href="{{ route('submissions.index') }}" class="text-xs font-semibold text-[#C21833] hover:underline">Semua pengajuan →</a>
             </div>
@@ -79,11 +86,16 @@
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border {{ $meta['badgeClass'] }}">
                                         {{ $meta['short'] }}
                                     </span>
-                                    <span class="text-[11px] text-slate-500">{{ $item->categoryLabel() }}</span>
+                                    <span class="text-[11px] font-medium text-slate-600">{{ $item->categoryLabel() }}</span>
                                 </div>
-                                <div class="text-sm font-medium text-slate-800 truncate mt-0.5">{{ $item->title }}</div>
+                                <div class="text-xs text-slate-600 mt-1">
+                                    <span class="font-semibold text-slate-800">{{ $item->department ?: '-' }}</span> · {{ $item->submitter_name }}
+                                </div>
                                 <div class="text-xs text-slate-500 mt-0.5">
-                                    {{ $item->submitter_name }} · Kas Merah: <span class="font-mono">{{ $item->kas_merah_no }}</span>
+                                    Kas Merah: <span class="font-mono text-slate-700">{{ $item->kas_merah_no }}</span>
+                                    @if($item->verification_number)
+                                        · NVP: <span class="font-mono text-emerald-700 font-semibold">{{ $item->verification_number }}</span>
+                                    @endif
                                 </div>
                             </div>
                             <div class="text-left sm:text-right shrink-0">
@@ -96,64 +108,107 @@
             @endif
         </div>
 
-        {{-- Verified Amount Progress + Recent Activity --}}
-        <div class="lg:col-span-5 space-y-6">
-            {{-- Nominal Terverifikasi --}}
-            <div class="bg-white rounded-2xl border border-slate-200 p-5">
-                <h2 class="text-base font-bold text-[#142038]">Nominal Terverifikasi (NVP Terbit)</h2>
-                <div class="text-2xl font-bold text-emerald-700 tabular-nums mt-2">{{ Format::rupiah($verifiedTotal) }}</div>
-                <p class="text-xs text-slate-500 mt-0.5">Akumulasi pengajuan berstatus Terverifikasi.</p>
-
-                <div class="mt-4 h-3 rounded-full bg-slate-100 overflow-hidden flex">
-                    <div class="bg-[#142038] h-full" style="width: {{ $promosiPct }}%" title="Biaya Promosi"></div>
-                    <div class="bg-[#C21833] h-full" style="width: {{ $entertainmentPct }}%" title="Biaya Entertainment"></div>
+        {{-- Nominal Terverifikasi vs Nilai TB (Trial Balance) --}}
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4" x-data="{ editTb: false }">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-bold text-[#142038]">
+                        Nominal Terverifikasi vs Nilai TB ({{ $settings->tb_label ?: 'CGK' }})
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Perbandingan biaya terverifikasi (Amount Collected) terhadap Nilai Trial Balance (TB).</p>
                 </div>
+                @if($user->canValidate())
+                    <button type="button" @click="editTb = !editTb"
+                            class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-[#142038] shrink-0 cursor-pointer">
+                        <span x-text="editTb ? 'Tutup Input TB' : 'Input Nilai TB'"></span>
+                    </button>
+                @endif
+            </div>
 
-                <div class="mt-4 grid grid-cols-2 gap-3 text-xs">
-                    <div class="rounded-xl bg-slate-50 border border-slate-100 p-3">
-                        <div class="flex items-center gap-1.5 text-slate-600 font-medium">
-                            <span class="w-2.5 h-2.5 rounded-full bg-[#142038]"></span>
-                            Promosi ({{ $promosiPct }}%)
+            {{-- PIC CTXD Manual TB Input --}}
+            @if($user->canValidate())
+                <form method="POST" action="{{ route('dashboard.tb.update') }}" x-show="editTb" x-cloak
+                      class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3 text-xs">
+                    @csrf
+                    <div class="font-bold text-[#142038]">Input Manual Nilai TB (PIC CTXD)</div>
+                    <div class="grid sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">Entitas / Kode TB</label>
+                            <input type="text" name="tb_label" value="{{ old('tb_label', $settings->tb_label ?: 'CGK') }}"
+                                   placeholder="CGK" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono">
                         </div>
-                        <div class="font-bold text-slate-900 tabular-nums mt-1">{{ Format::rupiah($verifiedPromosi) }}</div>
-                    </div>
-                    <div class="rounded-xl bg-slate-50 border border-slate-100 p-3">
-                        <div class="flex items-center gap-1.5 text-slate-600 font-medium">
-                            <span class="w-2.5 h-2.5 rounded-full bg-[#C21833]"></span>
-                            Entertainment ({{ $entertainmentPct }}%)
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">Nilai TB Promosi (Rp)</label>
+                            <input type="number" min="0" name="tb_promosi_amount" required
+                                   value="{{ old('tb_promosi_amount', $tbPromosi) }}"
+                                   class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-right tabular-nums">
                         </div>
-                        <div class="font-bold text-slate-900 tabular-nums mt-1">{{ Format::rupiah($verifiedEntertainment) }}</div>
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">Nilai TB Entertainment (Rp)</label>
+                            <input type="number" min="0" name="tb_entertainment_amount" required
+                                   value="{{ old('tb_entertainment_amount', $tbEntertainment) }}"
+                                   class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-right tabular-nums">
+                        </div>
                     </div>
+                    <div class="flex justify-end">
+                        <button type="submit"
+                                class="px-4 py-1.5 rounded-lg bg-[#C21833] hover:bg-[#A6132A] text-white font-semibold cursor-pointer">
+                            Simpan Nilai TB
+                        </button>
+                    </div>
+                </form>
+            @endif
+
+            {{-- Total Collected % Summary --}}
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 space-y-2.5">
+                <div class="flex items-baseline justify-between gap-2">
+                    <div>
+                        <div class="text-xs text-slate-500">Total Amount Collected (Terverifikasi)</div>
+                        <div class="text-2xl font-bold text-emerald-700 tabular-nums">{{ Format::rupiah($verifiedTotal) }}</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs text-slate-500">Collected (%)</div>
+                        <div class="text-2xl font-bold text-[#142038] tabular-nums">{{ $totalPct }}%</div>
+                    </div>
+                </div>
+                <div class="h-3 rounded-full bg-slate-200 overflow-hidden">
+                    <div class="bg-emerald-600 h-full transition-all" style="width: {{ min(100, max(0, $totalPct)) }}%"></div>
+                </div>
+                <div class="flex items-center justify-between text-xs text-slate-600">
+                    <span>Nilai TB Total: <strong class="tabular-nums text-slate-900">{{ Format::rupiah($tbTotal) }}</strong></span>
+                    <span>Remain: <strong class="tabular-nums {{ $remainTotal < 0 ? 'text-red-700' : 'text-slate-900' }}">{{ Format::rupiah($remainTotal) }}</strong></span>
                 </div>
             </div>
 
-            {{-- Recent Activity Feed --}}
-            <div class="bg-white rounded-2xl border border-slate-200 p-5">
-                <h2 class="text-base font-bold text-[#142038] mb-3">Aktivitas Terbaru</h2>
-                @if($activities->isEmpty())
-                    <p class="text-xs text-slate-500">Belum ada aktivitas tercatat.</p>
-                @else
-                    <div class="space-y-3">
-                        @foreach($activities as $act)
-                            <div class="flex items-start gap-3 text-xs">
-                                <div class="w-2 h-2 rounded-full bg-[#C21833] mt-1.5 shrink-0"></div>
-                                <div class="min-w-0 flex-1">
-                                    <div class="text-slate-800">
-                                        <span class="font-semibold">{{ $act->actor_name }}</span>
-                                        <span class="text-slate-600">{{ strtolower($act->action) }}</span>
-                                        @if($act->submission)
-                                            <a href="{{ route('submissions.show', $act->submission) }}" class="font-mono font-semibold text-[#142038] hover:underline">{{ $act->submission->code }}</a>
-                                        @endif
-                                    </div>
-                                    @if($act->note)
-                                        <div class="text-slate-500 truncate mt-0.5">{{ $act->note }}</div>
-                                    @endif
-                                    <div class="text-[11px] text-slate-400 mt-0.5">{{ Format::dateId($act->created_at, true) }}</div>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
+            {{-- Comparison Table: Promosi vs Entertainment --}}
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="min-w-full text-xs divide-y divide-slate-200">
+                    <thead class="bg-slate-50 text-slate-600 font-semibold">
+                        <tr>
+                            <th class="px-3 py-2 text-left">Kategori Biaya</th>
+                            <th class="px-3 py-2 text-right">Nilai TB</th>
+                            <th class="px-3 py-2 text-right">Collected (%)</th>
+                            <th class="px-3 py-2 text-right">Amount Collected</th>
+                            <th class="px-3 py-2 text-right">Remain</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr>
+                            <td class="px-3 py-2.5 font-semibold text-[#142038]">Biaya Promosi</td>
+                            <td class="px-3 py-2.5 text-right tabular-nums">{{ Format::rupiah($tbPromosi) }}</td>
+                            <td class="px-3 py-2.5 text-right font-bold tabular-nums text-emerald-700">{{ $promosiPct }}%</td>
+                            <td class="px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900">{{ Format::rupiah($verifiedPromosi) }}</td>
+                            <td class="px-3 py-2.5 text-right tabular-nums {{ $remainPromosi < 0 ? 'text-red-600 font-semibold' : 'text-slate-700' }}">{{ Format::rupiah($remainPromosi) }}</td>
+                        </tr>
+                        <tr>
+                            <td class="px-3 py-2.5 font-semibold text-[#C21833]">Biaya Entertainment</td>
+                            <td class="px-3 py-2.5 text-right tabular-nums">{{ Format::rupiah($tbEntertainment) }}</td>
+                            <td class="px-3 py-2.5 text-right font-bold tabular-nums text-emerald-700">{{ $entertainmentPct }}%</td>
+                            <td class="px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900">{{ Format::rupiah($verifiedEntertainment) }}</td>
+                            <td class="px-3 py-2.5 text-right tabular-nums {{ $remainEntertainment < 0 ? 'text-red-600 font-semibold' : 'text-slate-700' }}">{{ Format::rupiah($remainEntertainment) }}</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>

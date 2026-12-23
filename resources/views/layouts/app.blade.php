@@ -31,8 +31,10 @@
                 $navItems = [
                     ['route' => 'dashboard', 'match' => 'dashboard', 'label' => 'Dashboard'],
                     ['route' => 'submissions.index', 'match' => 'submissions.index', 'label' => 'Daftar Pengajuan'],
-                    ['route' => 'submissions.create', 'match' => 'submissions.create', 'label' => 'Buat Pengajuan'],
                 ];
+                if (auth()->user()->canCreateOrEdit()) {
+                    $navItems[] = ['route' => 'submissions.create', 'match' => 'submissions.create', 'label' => 'Buat Pengajuan'];
+                }
                 if (auth()->user()->isAdmin()) {
                     $navItems[] = ['route' => 'admin.index', 'match' => 'admin.*', 'label' => 'Administrasi'];
                 }
@@ -72,7 +74,9 @@
     <div class="md:hidden border-t border-slate-100 px-4 py-2 flex items-center gap-1 overflow-x-auto">
         <a href="{{ route('dashboard') }}" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap {{ request()->routeIs('dashboard') ? 'bg-[#FCEEEF] text-[#B8142E]' : 'text-slate-600' }}">Dashboard</a>
         <a href="{{ route('submissions.index') }}" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap {{ request()->routeIs('submissions.index') ? 'bg-[#FCEEEF] text-[#B8142E]' : 'text-slate-600' }}">Daftar Pengajuan</a>
-        <a href="{{ route('submissions.create') }}" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap {{ request()->routeIs('submissions.create') ? 'bg-[#FCEEEF] text-[#B8142E]' : 'text-slate-600' }}">Buat Pengajuan</a>
+        @if(auth()->user()->canCreateOrEdit())
+            <a href="{{ route('submissions.create') }}" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap {{ request()->routeIs('submissions.create') ? 'bg-[#FCEEEF] text-[#B8142E]' : 'text-slate-600' }}">Buat Pengajuan</a>
+        @endif
         @if(auth()->user()->isAdmin())
             <a href="{{ route('admin.index') }}" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap {{ request()->routeIs('admin.*') ? 'bg-[#FCEEEF] text-[#B8142E]' : 'text-slate-600' }}">Administrasi</a>
         @endif

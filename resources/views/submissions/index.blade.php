@@ -6,6 +6,14 @@
 @php
     use App\Support\Format;
     $hasDateFilter = $filters['date_from'] !== '' || $filters['date_to'] !== '';
+    $user = auth()->user();
+    $tabs = [
+        '' => 'Semua',
+        'draft' => 'Draft',
+        'approval_queue' => 'Menunggu Approval',
+        'terverifikasi' => 'Terverifikasi',
+        'perlu_revisi' => 'Revisi',
+    ];
 @endphp
 
 <div class="space-y-5" x-data="{ showDateFilter: {{ $hasDateFilter ? 'true' : 'false' }}, showExportMenu: false }">
@@ -46,11 +54,24 @@
                 </div>
             </div>
 
-            <a href="{{ route('submissions.create') }}"
-               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#C21833] hover:bg-[#A6132A] text-white text-sm font-semibold transition-colors">
-                + Buat Pengajuan
-            </a>
+            @if($user->canCreateOrEdit())
+                <a href="{{ route('submissions.create') }}"
+                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#C21833] hover:bg-[#A6132A] text-white text-sm font-semibold transition-colors">
+                    + Buat Pengajuan
+                </a>
+            @endif
         </div>
+    </div>
+
+    {{-- Tab Bar: Draft, Menunggu Approval, Terverifikasi, Revisi --}}
+    <div class="inline-flex flex-wrap rounded-xl bg-white border border-slate-200 p-1 gap-1">
+        @foreach($tabs as $tabKey => $tabLabel)
+            @php $isTabActive = $filters['status'] === $tabKey; @endphp
+            <a href="{{ route('submissions.index', array_merge($filters, ['scope' => $scope, 'status' => $tabKey])) }}"
+               class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors {{ $isTabActive ? 'bg-[#142038] text-white' : 'text-slate-600 hover:bg-slate-50' }}">
+                {{ $tabLabel }}
+            </a>
+        @endforeach
     </div>
 
     {{-- Filter Card --}}
@@ -72,13 +93,14 @@
             {{-- Search --}}
             <div class="flex-1">
                 <input type="text" name="q" value="{{ $filters['q'] }}"
-                       placeholder="Cari kode, judul, pengaju, Kas Merah, MDAX, Ref/BPH, atau NVP..."
+                       placeholder="Cari kode, departemen, pengaju, Kas Merah, MDAX, Ref/BPH, atau NVP..."
                        class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#142038]/20 focus:border-[#142038]">
             </div>
 
             {{-- Status --}}
             <select name="status" class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
                 <option value="">Semua Status</option>
+                <option value="approval_queue" @selected($filters['status'] === 'approval_queue')>Menunggu Approval (Antrean)</option>
                 @foreach($statuses as $key => $meta)
                     <option value="{{ $key }}" @selected($filters['status'] === $key)>{{ $meta['full'] }}</option>
                 @endforeach
@@ -140,7 +162,7 @@
             <table class="min-w-full divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
                     <tr>
-                        <th class="px-4 py-3">Kode &amp; Pengajuan</th>
+                        <th class="px-4 py-3">Kode &amp; Departemen</th>
                         <th class="px-4 py-3">Kategori</th>
                         <th class="px-4 py-3">Key Rekonsiliasi</th>
                         <th class="px-4 py-3">Tanggal</th>
@@ -157,7 +179,7 @@
                                 <a href="{{ route('submissions.show', $item) }}" class="font-mono text-xs font-bold text-[#142038] hover:text-[#C21833]">
                                     {{ $item->code }}
                                 </a>
-                                <div class="font-medium text-slate-800 line-clamp-1">{{ $item->title }}</div>
+                                <div class="font-medium text-slate-800">{{ $item->department ?: '-' }}</div>
                                 <div class="text-xs text-slate-500">{{ $item->submitter_name }} · {{ $item->recipients_count }} penerima</div>
                             </td>
                             <td class="px-4 py-3.5 whitespace-nowrap">

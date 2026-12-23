@@ -42,6 +42,13 @@ class DatabaseSeeder extends Seeder
                 'is_active' => true,
             ],
             [
+                'email' => 'unithead@example.test',
+                'name' => 'Agus Prasetyo',
+                'role' => User::ROLE_UNIT_HEAD,
+                'department' => 'Commercial & Channel',
+                'is_active' => true,
+            ],
+            [
                 'email' => 'admin@example.test',
                 'name' => 'Rina Kartika',
                 'role' => User::ROLE_ADMIN,
@@ -89,6 +96,9 @@ class DatabaseSeeder extends Seeder
             ['id' => 1],
             [
                 'company_npwp' => '0010695997058000',
+                'tb_label' => 'CGK',
+                'tb_promosi_amount' => 85000000,
+                'tb_entertainment_amount' => 65000000,
                 'locked_before_date' => null,
                 'duplicate_key_guard' => true,
                 'strict_tax_id_validation' => true,

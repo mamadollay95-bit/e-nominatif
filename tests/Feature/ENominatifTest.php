@@ -37,7 +37,15 @@ class ENominatifTest extends TestCase
             'password' => 'password',
         ])->assertRedirect('/dashboard');
 
-        $this->get('/dashboard')->assertStatus(200)->assertSee('Sari Wulandari');
+        $this->get('/dashboard')
+            ->assertStatus(200)
+            ->assertSee('Sari Wulandari')
+            ->assertSee('Draft')
+            ->assertSee('Menunggu Approval')
+            ->assertSee('Terverifikasi')
+            ->assertSee('Revisi')
+            ->assertSee('Nominal Terverifikasi vs Nilai TB')
+            ->assertDontSee('Aktivitas Terbaru');
     }
 
     public function test_inactive_user_cannot_login(): void
@@ -60,10 +68,10 @@ class ENominatifTest extends TestCase
 
         $pdf = UploadedFile::fake()->create('invoice.pdf', 100, 'application/pdf');
 
-        // 1. User creates and submits Promosi submission
+        // 1. User creates and submits Promosi submission (without Judul, using user Department)
         $this->actingAs($submitter)->post('/submissions', [
             'category' => 'promosi',
-            'title' => 'Iklan Digital Tes Otomatis',
+            'department' => $submitter->department,
             'activity_date' => '2026-12-20',
             'kas_merah_no' => 'KM-TEST-9001',
             'description' => 'Pengujian workflow',
@@ -292,5 +300,44 @@ class ENominatifTest extends TestCase
             ->assertStatus(200)
             ->assertSee('<TypeOfEntertainment>JAMUAN MAKAN MALAM</TypeOfEntertainment>', false)
             ->assertSee('<CompanyName>PT Abal abal Jaya</CompanyName>', false);
+    }
+
+    public function test_pic_can_update_tb_and_unit_head_has_read_only_monitoring_access(): void
+    {
+        $pic = User::query()->where('email', 'pic@example.test')->firstOrFail();
+        $unitHead = User::query()->where('email', 'unithead@example.test')->firstOrFail();
+        $draft = Submission::query()->where('status', Submission::STATUS_DRAFT)->firstOrFail();
+
+        // PIC CTXD manually inputs Trial Balance (TB) values
+        $this->actingAs($pic)->post('/dashboard/tb', [
+            'tb_label' => 'CGK',
+            'tb_promosi_amount' => 100000000,
+            'tb_entertainment_amount' => 337393872,
+        ])->assertRedirect('/dashboard');
+
+        $this->actingAs($pic)->get('/dashboard')
+            ->assertStatus(200)
+            ->assertSee('337.393.872')
+            ->assertSee('Collected (%)');
+
+        // Unit Head can view Dashboard, Submissions list, and Submission detail
+        $this->actingAs($unitHead)->get('/dashboard')
+            ->assertStatus(200)
+            ->assertSee('Mode Pantau / Mengetahui')
+            ->assertDontSee('+ Buat Pengajuan')
+            ->assertDontSee('Input Nilai TB');
+        $this->actingAs($unitHead)->get('/submissions')->assertStatus(200)->assertDontSee('+ Buat Pengajuan');
+        $this->actingAs($unitHead)->get("/submissions/{$draft->code}")->assertStatus(200);
+
+        // Unit Head is strictly blocked from creating, editing, deleting, submitting, approving, TB update, or admin
+        $this->actingAs($unitHead)->get('/submissions/create')->assertStatus(403);
+        $this->actingAs($unitHead)->post('/submissions', [])->assertStatus(403);
+        $this->actingAs($unitHead)->get("/submissions/{$draft->id}/edit")->assertStatus(403);
+        $this->actingAs($unitHead)->delete("/submissions/{$draft->id}")->assertStatus(403);
+        $this->actingAs($unitHead)->post('/dashboard/tb', [
+            'tb_promosi_amount' => 1,
+            'tb_entertainment_amount' => 1,
+        ])->assertStatus(403);
+        $this->actingAs($unitHead)->get('/admin')->assertStatus(403);
     }
 }

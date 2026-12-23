@@ -13,8 +13,8 @@
     $isHighValue = $submission->total_amount >= $settings->approval_threshold_amount
         && in_array($submission->status, [Submission::STATUS_MENUNGGU_VALIDASI, Submission::STATUS_MENUNGGU_APPROVAL], true);
 
-    $canEdit = $submission->isEditable() && ($user->isAdmin() || $submission->submitter_id === $user->id);
-    $canDelete = $submission->isDeletable() && ($user->isAdmin() || $submission->submitter_id === $user->id);
+    $canEdit = $user->canCreateOrEdit() && $submission->isEditable() && ($user->isAdmin() || $submission->submitter_id === $user->id);
+    $canDelete = $user->canCreateOrEdit() && $submission->isDeletable() && ($user->isAdmin() || $submission->submitter_id === $user->id);
     $isLockedPeriod = $settings->locked_before_date && $submission->activity_date->format('Y-m-d') <= $settings->locked_before_date->format('Y-m-d');
 
     $stages = [
@@ -64,7 +64,7 @@
                     {{ $submission->categoryLabel() }}
                 </span>
             </div>
-            <h1 class="text-xl sm:text-2xl font-bold text-[#142038] mt-1.5">{{ $submission->title }}</h1>
+            <h1 class="text-xl sm:text-2xl font-bold text-[#142038] mt-1.5">{{ $submission->categoryLabel() }} — {{ $submission->department ?: '-' }}</h1>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">

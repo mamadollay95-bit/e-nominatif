@@ -16,12 +16,14 @@ class User extends Authenticatable
     public const ROLE_USER = 'user';
     public const ROLE_PIC = 'pic';
     public const ROLE_APPROVER = 'approver';
+    public const ROLE_UNIT_HEAD = 'unit_head';
     public const ROLE_ADMIN = 'admin';
 
     public const ROLE_LABELS = [
         self::ROLE_USER => 'User',
         self::ROLE_PIC => 'PIC CTXD',
         self::ROLE_APPROVER => 'Tim CTXD',
+        self::ROLE_UNIT_HEAD => 'Unit Head',
         self::ROLE_ADMIN => 'Admin',
     ];
 
@@ -66,6 +68,16 @@ class User extends Authenticatable
     public function isApprover(): bool
     {
         return $this->role === self::ROLE_APPROVER;
+    }
+
+    public function isUnitHead(): bool
+    {
+        return $this->role === self::ROLE_UNIT_HEAD;
+    }
+
+    public function canCreateOrEdit(): bool
+    {
+        return ! $this->isUnitHead();
     }
 
     public function canValidate(): bool
