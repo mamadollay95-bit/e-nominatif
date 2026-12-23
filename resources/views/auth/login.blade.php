@@ -16,19 +16,15 @@
         <div class="pointer-events-none absolute -top-28 -left-28 w-80 h-80 rounded-full bg-[#C21833]/15 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-32 -right-24 w-96 h-96 rounded-full bg-sky-500/10 blur-3xl"></div>
 
-        <div class="relative w-full max-w-md space-y-6">
-            <div class="flex items-center gap-3.5">
+        <div class="relative w-full max-w-md space-y-5">
+            <div class="flex items-center gap-4">
                 <div class="w-12 h-12 rounded-xl bg-[#C21833] shadow-lg shadow-[#C21833]/25 flex items-center justify-center font-bold text-lg tracking-tight shrink-0">
                     EN
                 </div>
-                <div class="text-2xl sm:text-3xl font-bold tracking-tight text-white">E-Nominatif</div>
+                <div class="text-3xl sm:text-4xl font-bold tracking-tight text-white">E-Nominatif</div>
             </div>
 
             <div class="w-14 h-1 rounded-full bg-[#C21833]"></div>
-
-            <h1 class="text-2xl sm:text-[28px] font-semibold leading-snug text-slate-100">
-                Verifikasi Biaya Promosi &amp; Entertainment dalam Satu Alur Terkendali
-            </h1>
         </div>
     </div>
 
