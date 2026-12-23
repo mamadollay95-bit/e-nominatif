@@ -159,56 +159,51 @@
                 </form>
             @endif
 
-            {{-- Total Collected % Summary --}}
-            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 space-y-2.5">
-                <div class="flex items-baseline justify-between gap-2">
-                    <div>
-                        <div class="text-xs text-slate-500">Total Amount Collected (Terverifikasi)</div>
-                        <div class="text-2xl font-bold text-emerald-700 tabular-nums">{{ Format::rupiah($verifiedTotal) }}</div>
+            {{-- 2 Cards: Persentase Nilai Terverifikasi (Biaya Entertainment & Biaya Promotion) --}}
+            <div class="space-y-3.5">
+                {{-- Card 1: Biaya Entertainment --}}
+                <div class="rounded-xl bg-[#FCEEEF]/40 border border-[#C21833]/20 p-4 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#B8142E]">
+                            <span class="w-2 h-2 rounded-full bg-[#C21833]"></span>
+                            Biaya Entertainment
+                        </span>
+                        <span class="text-[11px] font-medium text-slate-500">Collected (%)</span>
                     </div>
-                    <div class="text-right">
-                        <div class="text-xs text-slate-500">Collected (%)</div>
-                        <div class="text-2xl font-bold text-[#142038] tabular-nums">{{ $totalPct }}%</div>
+                    <div class="flex items-baseline justify-between gap-3">
+                        <div class="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums whitespace-nowrap">{{ Format::rupiah($verifiedEntertainment) }}</div>
+                        <div class="text-xl sm:text-2xl font-bold text-[#C21833] tabular-nums whitespace-nowrap">{{ $entertainmentPct }}%</div>
+                    </div>
+                    <div class="h-2.5 rounded-full bg-white border border-slate-200/80 overflow-hidden">
+                        <div class="bg-[#C21833] h-full transition-all" style="width: {{ min(100, max(0, $entertainmentPct)) }}%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-slate-600 pt-0.5">
+                        <span>Nilai TB: <strong class="tabular-nums text-slate-900 whitespace-nowrap">{{ Format::rupiah($tbEntertainment) }}</strong></span>
+                        <span>Remain: <strong class="tabular-nums whitespace-nowrap {{ $remainEntertainment < 0 ? 'text-red-700' : 'text-slate-900' }}">{{ Format::rupiah($remainEntertainment) }}</strong></span>
                     </div>
                 </div>
-                <div class="h-3 rounded-full bg-slate-200 overflow-hidden">
-                    <div class="bg-emerald-600 h-full transition-all" style="width: {{ min(100, max(0, $totalPct)) }}%"></div>
-                </div>
-                <div class="flex items-center justify-between text-xs text-slate-600">
-                    <span>Nilai TB Total: <strong class="tabular-nums text-slate-900">{{ Format::rupiah($tbTotal) }}</strong></span>
-                    <span>Remain: <strong class="tabular-nums {{ $remainTotal < 0 ? 'text-red-700' : 'text-slate-900' }}">{{ Format::rupiah($remainTotal) }}</strong></span>
-                </div>
-            </div>
 
-            {{-- Comparison Table: Promosi vs Entertainment --}}
-            <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                <table class="min-w-full text-xs divide-y divide-slate-200">
-                    <thead class="bg-slate-50 text-slate-600 font-semibold">
-                        <tr>
-                            <th class="px-3 py-2 text-left">Kategori Biaya</th>
-                            <th class="px-3 py-2 text-right">Nilai TB</th>
-                            <th class="px-3 py-2 text-right">Collected (%)</th>
-                            <th class="px-3 py-2 text-right">Amount Collected</th>
-                            <th class="px-3 py-2 text-right">Remain</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        <tr>
-                            <td class="px-3 py-2.5 font-semibold text-[#142038]">Biaya Promosi</td>
-                            <td class="px-3 py-2.5 text-right tabular-nums">{{ Format::rupiah($tbPromosi) }}</td>
-                            <td class="px-3 py-2.5 text-right font-bold tabular-nums text-emerald-700">{{ $promosiPct }}%</td>
-                            <td class="px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900">{{ Format::rupiah($verifiedPromosi) }}</td>
-                            <td class="px-3 py-2.5 text-right tabular-nums {{ $remainPromosi < 0 ? 'text-red-600 font-semibold' : 'text-slate-700' }}">{{ Format::rupiah($remainPromosi) }}</td>
-                        </tr>
-                        <tr>
-                            <td class="px-3 py-2.5 font-semibold text-[#C21833]">Biaya Entertainment</td>
-                            <td class="px-3 py-2.5 text-right tabular-nums">{{ Format::rupiah($tbEntertainment) }}</td>
-                            <td class="px-3 py-2.5 text-right font-bold tabular-nums text-emerald-700">{{ $entertainmentPct }}%</td>
-                            <td class="px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900">{{ Format::rupiah($verifiedEntertainment) }}</td>
-                            <td class="px-3 py-2.5 text-right tabular-nums {{ $remainEntertainment < 0 ? 'text-red-600 font-semibold' : 'text-slate-700' }}">{{ Format::rupiah($remainEntertainment) }}</td>
-                        </tr>
-                    </tbody>
-                </table>
+                {{-- Card 2: Biaya Promotion --}}
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#142038]">
+                            <span class="w-2 h-2 rounded-full bg-[#142038]"></span>
+                            Biaya Promotion
+                        </span>
+                        <span class="text-[11px] font-medium text-slate-500">Collected (%)</span>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-3">
+                        <div class="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums whitespace-nowrap">{{ Format::rupiah($verifiedPromosi) }}</div>
+                        <div class="text-xl sm:text-2xl font-bold text-[#142038] tabular-nums whitespace-nowrap">{{ $promosiPct }}%</div>
+                    </div>
+                    <div class="h-2.5 rounded-full bg-slate-200 overflow-hidden">
+                        <div class="bg-[#142038] h-full transition-all" style="width: {{ min(100, max(0, $promosiPct)) }}%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-slate-600 pt-0.5">
+                        <span>Nilai TB: <strong class="tabular-nums text-slate-900 whitespace-nowrap">{{ Format::rupiah($tbPromosi) }}</strong></span>
+                        <span>Remain: <strong class="tabular-nums whitespace-nowrap {{ $remainPromosi < 0 ? 'text-red-700' : 'text-slate-900' }}">{{ Format::rupiah($remainPromosi) }}</strong></span>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

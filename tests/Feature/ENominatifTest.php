@@ -323,6 +323,8 @@ class ENominatifTest extends TestCase
         $this->actingAs($pic)->get('/dashboard')
             ->assertStatus(200)
             ->assertSee('337.393.872')
+            ->assertSee('Biaya Entertainment')
+            ->assertSee('Biaya Promotion')
             ->assertSee('Collected (%)');
 
         // Unit Head can view Dashboard, Submissions list, and Submission detail
