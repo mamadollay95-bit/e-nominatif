@@ -27,7 +27,7 @@ class ENominatifTest extends TestCase
         $this->get('/login')
             ->assertStatus(200)
             ->assertSee('E-Nominatif')
-            ->assertSee('Verifikasi Biaya Promosi & Entertainment dalam Satu Alur Terkendali', false)
+            ->assertSee('Verifikasi Biaya Promosi & Entertainment dalam Satu Alur Terkendali')
             ->assertSee('Masuk ke E-Nominatif')
             ->assertSee('user@example.test')
             ->assertSee('pic@example.test')
