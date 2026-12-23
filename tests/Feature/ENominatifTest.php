@@ -24,7 +24,13 @@ class ENominatifTest extends TestCase
 
     public function test_login_page_and_demo_authentication_work(): void
     {
-        $this->get('/login')->assertStatus(200)->assertSee('Masuk ke E-Nominatif');
+        $this->get('/login')
+            ->assertStatus(200)
+            ->assertSee('Masuk ke E-Nominatif')
+            ->assertSee('user@example.test')
+            ->assertSee('pic@example.test')
+            ->assertDontSee('approver@example.test')
+            ->assertDontSee('admin@example.test');
 
         $this->post('/login', [
             'email' => 'pic@example.test',
@@ -183,9 +189,18 @@ class ENominatifTest extends TestCase
         $content = $res->getContent();
         $this->assertStringStartsWith(CsvService::UTF8_BOM, $content);
         $this->assertStringContainsString('Nomor,Identitas,"Nama Penerima",Alamat,Tanggal,"Bentuk & Jenis Biaya",Nilai,"PPh Dipotong/Dipungut","Nomor Bupot",Keterangan,"Kode Pengajuan"', $content);
+        $this->assertStringContainsString('"=""0123456789012345"""', $content);
+
+        // Single promosi export & template preserve leading zeros and round-trip cleanly
+        $promosiSub = Submission::query()->where('category', 'promosi')->whereHas('recipients', fn ($q) => $q->where('identitas', 'like', '0%'))->firstOrFail();
+        $singleCsv = $this->actingAs($pic)->get("/submissions/{$promosiSub->code}/export")->assertStatus(200)->getContent();
+        $this->assertStringContainsString('"=""0', $singleCsv);
+
+        $csvService = new CsvService();
+        $roundTrip = $csvService->parseNominatifCsv($singleCsv, 'promosi');
+        $this->assertStringStartsWith('0', $roundTrip[0]['identitas']);
 
         // Formula injection guard & semicolon CSV import
-        $csvService = new CsvService();
         $this->assertSame("'=SUM(A1)", $csvService->guardFormula('=SUM(A1)'));
 
         $sampleCsv = "Nomor;Identitas;Nama Penerima;Alamat;Tanggal;Bentuk & Jenis Biaya;Nilai;PPh Dipotong/Dipungut;Nomor Bupot;Keterangan\n"

@@ -90,14 +90,29 @@ class CsvService
         return $str;
     }
 
+    private static function excelText(mixed $value): array
+    {
+        return ['excel_text' => (string) ($value ?? '')];
+    }
+
     public function encodeCsv(array $headers, array $rows): string
     {
         $stream = fopen('php://temp', 'r+b');
         fwrite($stream, self::UTF8_BOM);
 
-        fputcsv($stream, array_map([$this, 'guardFormula'], $headers));
+        $formatCell = function (mixed $cell): string {
+            if (is_array($cell) && array_key_exists('excel_text', $cell)) {
+                $text = str_replace('"', '""', trim((string) ($cell['excel_text'] ?? '')));
+
+                return $text === '' ? '' : '="'.$text.'"';
+            }
+
+            return $this->guardFormula($cell);
+        };
+
+        fputcsv($stream, array_map($formatCell, $headers));
         foreach ($rows as $row) {
-            fputcsv($stream, array_map([$this, 'guardFormula'], $row));
+            fputcsv($stream, array_map($formatCell, $row));
         }
 
         rewind($stream);
@@ -112,7 +127,7 @@ class CsvService
         if ($category === Submission::CATEGORY_PROMOSI) {
             return $this->encodeCsv(self::PROMOSI_TEMPLATE_HEADERS, [[
                 1,
-                '3302190406850001',
+                self::excelText('0123456789012345'),
                 'PT Contoh Media Promosi',
                 'Jl. Jend. Sudirman Kav. 10, Jakarta',
                 now()->format('Y-m-d'),
@@ -192,7 +207,7 @@ class CsvService
                 if ($category === Submission::CATEGORY_PROMOSI) {
                     $rows[] = array_merge([
                         $nomor++,
-                        $rec->identitas ?? '',
+                        self::excelText($rec->identitas ?? ''),
                         $rec->nama_penerima ?? '',
                         $rec->alamat ?? '',
                         $rec->tanggal?->format('Y-m-d') ?? '',
@@ -243,7 +258,7 @@ class CsvService
             if ($isPromosi) {
                 $rows[] = array_merge([
                     $idx + 1,
-                    $rec->identitas ?? '',
+                    self::excelText($rec->identitas ?? ''),
                     $rec->nama_penerima ?? '',
                     $rec->alamat ?? '',
                     $rec->tanggal?->format('Y-m-d') ?? '',
@@ -457,7 +472,14 @@ class CsvService
                 continue;
             }
 
-            $get = fn (int $idx): string => ltrim(trim((string) ($cols[$idx + $offset] ?? '')), "'");
+            $get = function (int $idx) use ($cols, $offset): string {
+                $val = trim((string) ($cols[$idx + $offset] ?? ''));
+                if (preg_match('/^="(.*)"$/s', $val, $m)) {
+                    return str_replace('""', '"', $m[1]);
+                }
+
+                return ltrim($val, "'");
+            };
 
             if ($category === Submission::CATEGORY_PROMOSI) {
                 $identitas = $get(0);

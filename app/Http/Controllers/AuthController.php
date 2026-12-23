@@ -31,20 +31,6 @@ class AuthController extends Controller
                 'department' => 'Corporate Tax & Compliance',
                 'desc' => 'Alur 1 akun: validasi, approve & terbitkan NVP',
             ],
-            [
-                'email' => 'approver@example.test',
-                'name' => 'Hendra Wijaya',
-                'roleLabel' => 'Tim CTXD',
-                'department' => 'Corporate Tax & Compliance',
-                'desc' => 'Review approval, terbitkan NVP, revisi/tolak',
-            ],
-            [
-                'email' => 'admin@example.test',
-                'name' => 'Rina Kartika',
-                'roleLabel' => 'Admin',
-                'department' => 'IT & Tax Governance',
-                'desc' => 'Akses penuh verifikasi + pengaturan sistem',
-            ],
         ];
 
         return view('auth.login', compact('demoAccounts'));
