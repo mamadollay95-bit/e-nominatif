@@ -53,6 +53,9 @@ Route::middleware(['auth', 'role'])->group(function () {
     Route::post('/submissions/{submission}/issue-number', [SubmissionController::class, 'issueNumber'])
         ->middleware('role:pic,approver,admin')
         ->name('submissions.issue-number');
+    Route::post('/submissions/{submission}/complete', [SubmissionController::class, 'complete'])
+        ->middleware('role:pic,approver,admin')
+        ->name('submissions.complete');
     Route::post('/submissions/{submission}/request-revision', [SubmissionController::class, 'requestRevision'])
         ->middleware('role:pic,approver,admin')
         ->name('submissions.request-revision');

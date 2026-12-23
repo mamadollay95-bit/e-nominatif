@@ -24,7 +24,7 @@
         ['label' => 'Approval', 'done' => $submission->approved_at !== null],
         ['label' => 'Terbit NVP', 'done' => $submission->verified_at !== null],
         ['label' => $submission->status === Submission::STATUS_DIBATALKAN ? 'Void' : ($submission->status === Submission::STATUS_DITOLAK ? 'Ditolak' : 'Selesai'),
-         'done' => in_array($submission->status, [Submission::STATUS_TERVERIFIKASI, Submission::STATUS_DITOLAK, Submission::STATUS_DIBATALKAN], true)],
+         'done' => in_array($submission->status, [Submission::STATUS_SELESAI, Submission::STATUS_DITOLAK, Submission::STATUS_DIBATALKAN], true)],
     ];
 @endphp
 
@@ -482,8 +482,37 @@
                 </div>
             @endif
 
-            {{-- Void Verified Submission --}}
-            @if($submission->status === Submission::STATUS_TERVERIFIKASI && $user->canApproveOrReject())
+            {{-- Completion (Terverifikasi -> Selesai with final No. Voucher / BPH) --}}
+            @if(in_array($submission->status, [Submission::STATUS_TERVERIFIKASI, Submission::STATUS_SELESAI], true) && $user->canApproveOrReject())
+                <div class="bg-white rounded-2xl border {{ $submission->status === Submission::STATUS_TERVERIFIKASI ? 'border-teal-300 ring-1 ring-teal-100' : 'border-slate-200' }} p-5 space-y-3">
+                    <div>
+                        <h2 class="text-base font-bold text-[#142038]">
+                            {{ $submission->status === Submission::STATUS_SELESAI ? 'Perbarui No. Voucher / BPH' : 'Penyelesaian Akhir (No. Voucher / BPH)' }}
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Input No. Voucher / BPH yang diperoleh di akhir proses untuk menetapkan status menjadi <strong>Selesai</strong>.
+                        </p>
+                    </div>
+
+                    <form method="POST" action="{{ route('submissions.complete', $submission) }}" class="space-y-3">
+                        @csrf
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">No. Voucher / BPH *</label>
+                            <input type="text" name="voucher_mdax_no" required
+                                   value="{{ old('voucher_mdax_no', $submission->voucher_mdax_no) }}"
+                                   placeholder="Contoh: VCR/BPH-2026-0199"
+                                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono">
+                        </div>
+                        <button type="submit"
+                                class="w-full py-2.5 px-4 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition-colors cursor-pointer">
+                            {{ $submission->status === Submission::STATUS_SELESAI ? 'Simpan Perubahan No. Voucher / BPH' : 'Simpan No. Voucher / BPH & Selesai' }}
+                        </button>
+                    </form>
+                </div>
+            @endif
+
+            {{-- Void Verified / Selesai Submission --}}
+            @if(in_array($submission->status, [Submission::STATUS_TERVERIFIKASI, Submission::STATUS_SELESAI], true) && $user->canApproveOrReject())
                 <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
                     <h3 class="text-sm font-bold text-slate-800">Pembatalan (Void) NVP</h3>
                     @if($isLockedPeriod)

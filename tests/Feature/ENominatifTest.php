@@ -125,7 +125,21 @@ class ENominatifTest extends TestCase
         $this->assertNotNull($submission->verification_number);
         $this->assertStringStartsWith('NVP/CTL/', $submission->verification_number);
 
-        // 3. Void verified submission
+        // 3. Final step: PIC CTXD inputs No. Voucher / BPH at the end -> status becomes Selesai
+        $this->actingAs($pic)->get("/submissions/{$submission->id}")
+            ->assertStatus(200)
+            ->assertSee('Penyelesaian Akhir (No. Voucher / BPH)');
+
+        $this->actingAs($pic)->post("/submissions/{$submission->id}/complete", [
+            'voucher_mdax_no' => 'VCR/BPH-2026-9999',
+        ])->assertRedirect();
+
+        $submission->refresh();
+        $this->assertSame(Submission::STATUS_SELESAI, $submission->status);
+        $this->assertSame('VCR/BPH-2026-9999', $submission->voucher_mdax_no);
+        $this->assertNotNull($submission->completed_at);
+
+        // 4. Void completed submission
         $this->actingAs($pic)->post("/submissions/{$submission->id}/void", [
             'reason' => 'Koreksi uji coba',
         ])->assertRedirect();

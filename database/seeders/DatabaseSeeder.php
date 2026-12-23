@@ -118,15 +118,15 @@ class DatabaseSeeder extends Seeder
         $entTypes = MasterItem::DEFAULT_ENTERTAINMENT_TYPES;
 
         $statuses = [
-            // 14 verified submissions (SEQ 0001..0014)
-            Submission::STATUS_TERVERIFIKASI,
-            Submission::STATUS_TERVERIFIKASI,
-            Submission::STATUS_TERVERIFIKASI,
-            Submission::STATUS_TERVERIFIKASI,
-            Submission::STATUS_TERVERIFIKASI,
-            Submission::STATUS_TERVERIFIKASI,
-            Submission::STATUS_TERVERIFIKASI,
-            Submission::STATUS_TERVERIFIKASI,
+            // 8 completed (Selesai: NVP + No. Voucher / BPH) + 6 verified (Terverifikasi: NVP issued, awaiting final BPH)
+            Submission::STATUS_SELESAI,
+            Submission::STATUS_SELESAI,
+            Submission::STATUS_SELESAI,
+            Submission::STATUS_SELESAI,
+            Submission::STATUS_SELESAI,
+            Submission::STATUS_SELESAI,
+            Submission::STATUS_SELESAI,
+            Submission::STATUS_SELESAI,
             Submission::STATUS_TERVERIFIKASI,
             Submission::STATUS_TERVERIFIKASI,
             Submission::STATUS_TERVERIFIKASI,
@@ -235,11 +235,14 @@ class DatabaseSeeder extends Seeder
                 Submission::STATUS_DIBATALKAN,
             ], true);
 
-            $voucherMdax = $hasValidation ? sprintf('VCR/BPH-%s-%04d', $actDate->format('Y'), 100 + $i) : null;
+            $voucherMdax = in_array($status, [
+                Submission::STATUS_SELESAI,
+                Submission::STATUS_DIBATALKAN,
+            ], true) ? sprintf('VCR/BPH-%s-%04d', $actDate->format('Y'), 100 + $i) : null;
             $refBph = null;
 
             $nvp = null;
-            if (in_array($status, [Submission::STATUS_TERVERIFIKASI, Submission::STATUS_DIBATALKAN], true)) {
+            if (in_array($status, [Submission::STATUS_TERVERIFIKASI, Submission::STATUS_SELESAI, Submission::STATUS_DIBATALKAN], true)) {
                 $nvp = sprintf('NVP/CTL/%s/%s/%04d', $actDate->format('Y'), $actDate->format('m'), $nvpSeq++);
             }
 
@@ -247,13 +250,14 @@ class DatabaseSeeder extends Seeder
             $isHighValue = in_array($i, [17, 20], true);
 
             $submittedAt = $status !== Submission::STATUS_DRAFT ? (clone $actDate)->addHours(9) : null;
-            $validatedAt = $hasValidation ? (clone $actDate)->addDays(1)->addHours(11) : null;
-            $approvedAt = in_array($status, [Submission::STATUS_DISETUJUI, Submission::STATUS_TERVERIFIKASI, Submission::STATUS_DIBATALKAN], true)
+            $validatedAt = $hasValidation || $status === Submission::STATUS_SELESAI ? (clone $actDate)->addDays(1)->addHours(11) : null;
+            $approvedAt = in_array($status, [Submission::STATUS_DISETUJUI, Submission::STATUS_TERVERIFIKASI, Submission::STATUS_SELESAI, Submission::STATUS_DIBATALKAN], true)
                 ? (clone $actDate)->addDays(2)->addHours(14)
                 : null;
-            $verifiedAt = in_array($status, [Submission::STATUS_TERVERIFIKASI, Submission::STATUS_DIBATALKAN], true)
+            $verifiedAt = in_array($status, [Submission::STATUS_TERVERIFIKASI, Submission::STATUS_SELESAI, Submission::STATUS_DIBATALKAN], true)
                 ? (clone $actDate)->addDays(2)->addHours(15)
                 : null;
+            $completedAt = $status === Submission::STATUS_SELESAI ? (clone $actDate)->addDays(3)->addHours(9) : null;
             $voidedAt = $status === Submission::STATUS_DIBATALKAN ? (clone $actDate)->addDays(3)->addHours(10) : null;
 
             $submission = Submission::query()->create([
@@ -287,9 +291,10 @@ class DatabaseSeeder extends Seeder
                 'validated_at' => $validatedAt,
                 'approved_at' => $approvedAt,
                 'verified_at' => $verifiedAt,
+                'completed_at' => $completedAt,
                 'voided_at' => $voidedAt,
                 'created_at' => $actDate,
-                'updated_at' => $voidedAt ?? $verifiedAt ?? $approvedAt ?? $validatedAt ?? $submittedAt ?? $actDate,
+                'updated_at' => $voidedAt ?? $completedAt ?? $verifiedAt ?? $approvedAt ?? $validatedAt ?? $submittedAt ?? $actDate,
             ]);
 
             $total = 0;
@@ -441,6 +446,20 @@ class DatabaseSeeder extends Seeder
                     'to_status' => Submission::STATUS_TERVERIFIKASI,
                     'note' => "NVP diterbitkan: {$nvp}",
                     'created_at' => $verifiedAt,
+                ]);
+            }
+
+            if ($completedAt) {
+                SubmissionHistory::query()->create([
+                    'submission_id' => $submission->id,
+                    'user_id' => $users[User::ROLE_PIC]->id,
+                    'actor_name' => $users[User::ROLE_PIC]->name,
+                    'actor_role' => $users[User::ROLE_PIC]->roleLabel(),
+                    'action' => 'Menyelesaikan pengajuan (Input No. Voucher / BPH)',
+                    'from_status' => Submission::STATUS_TERVERIFIKASI,
+                    'to_status' => Submission::STATUS_SELESAI,
+                    'note' => "No. Voucher / BPH: {$voucherMdax}",
+                    'created_at' => $completedAt,
                 ]);
             }
 

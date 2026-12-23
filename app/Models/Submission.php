@@ -17,6 +17,7 @@ class Submission extends Model
     public const STATUS_MENUNGGU_APPROVAL = 'menunggu_approval';
     public const STATUS_DISETUJUI = 'disetujui';
     public const STATUS_TERVERIFIKASI = 'terverifikasi';
+    public const STATUS_SELESAI = 'selesai';
     public const STATUS_DITOLAK = 'ditolak';
     public const STATUS_DIBATALKAN = 'dibatalkan';
 
@@ -53,9 +54,15 @@ class Submission extends Model
         ],
         self::STATUS_TERVERIFIKASI => [
             'short' => 'Terverifikasi',
-            'full' => 'Terverifikasi',
+            'full' => 'Terverifikasi (Menunggu No. Voucher / BPH)',
             'color' => 'emerald',
             'badgeClass' => 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        ],
+        self::STATUS_SELESAI => [
+            'short' => 'Selesai',
+            'full' => 'Selesai (No. Voucher / BPH Lengkap)',
+            'color' => 'teal',
+            'badgeClass' => 'bg-teal-100 text-teal-800 border-teal-300',
         ],
         self::STATUS_DITOLAK => [
             'short' => 'Ditolak',
@@ -94,6 +101,7 @@ class Submission extends Model
         'validated_at',
         'approved_at',
         'verified_at',
+        'completed_at',
         'voided_at',
     ];
 
@@ -106,6 +114,7 @@ class Submission extends Model
             'validated_at' => 'datetime',
             'approved_at' => 'datetime',
             'verified_at' => 'datetime',
+            'completed_at' => 'datetime',
             'voided_at' => 'datetime',
         ];
     }

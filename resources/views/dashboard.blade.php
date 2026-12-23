@@ -40,8 +40,8 @@
         </div>
     </div>
 
-    {{-- 4 Status Cards (Draft, Menunggu Approval, Terverifikasi, Revisi) --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+    {{-- 5 Status Cards (Draft, Menunggu Approval, Terverifikasi, Selesai, Revisi) --}}
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
         @foreach($cards as $card)
             <a href="{{ route('submissions.index', ['status' => $card['status']]) }}"
                class="rounded-xl border {{ $card['accent'] }} p-4 hover:shadow-sm transition-all flex flex-col justify-between">

@@ -49,6 +49,12 @@ class DashboardController extends Controller
                 'accent' => 'border-emerald-300 bg-emerald-100/70 text-emerald-800',
             ],
             [
+                'status' => Submission::STATUS_SELESAI,
+                'label' => 'Selesai',
+                'count' => (int) ($statusCountsRaw[Submission::STATUS_SELESAI] ?? 0),
+                'accent' => 'border-teal-300 bg-teal-50 text-teal-800',
+            ],
+            [
                 'status' => Submission::STATUS_PERLU_REVISI,
                 'label' => 'Revisi',
                 'count' => (int) ($statusCountsRaw[Submission::STATUS_PERLU_REVISI] ?? 0),
@@ -66,13 +72,15 @@ class DashboardController extends Controller
             $actionQueueQuery->whereIn('status', [
                 Submission::STATUS_MENUNGGU_APPROVAL,
                 Submission::STATUS_DISETUJUI,
+                Submission::STATUS_TERVERIFIKASI,
             ]);
         } elseif ($user->isUnitHead()) {
-            // Unit Head: read-only monitoring of active & verified submissions
+            // Unit Head: read-only monitoring of active, verified, and completed submissions
             $actionQueueQuery->whereIn('status', [
                 Submission::STATUS_MENUNGGU_VALIDASI,
                 Submission::STATUS_MENUNGGU_APPROVAL,
                 Submission::STATUS_TERVERIFIKASI,
+                Submission::STATUS_SELESAI,
             ]);
         } else {
             // PIC CTXD & Admin
@@ -80,20 +88,21 @@ class DashboardController extends Controller
                 Submission::STATUS_MENUNGGU_VALIDASI,
                 Submission::STATUS_MENUNGGU_APPROVAL,
                 Submission::STATUS_DISETUJUI,
+                Submission::STATUS_TERVERIFIKASI,
             ]);
         }
         $actionQueue = $actionQueueQuery->orderByDesc('updated_at')->limit(5)->get();
 
-        // Verified amounts vs manual Trial Balance (TB)
+        // Verified & Selesai amounts vs manual Trial Balance (TB)
         $settings = SystemSetting::current();
 
         $verifiedPromosi = (int) (clone $baseQuery)
-            ->where('status', Submission::STATUS_TERVERIFIKASI)
+            ->whereIn('status', [Submission::STATUS_TERVERIFIKASI, Submission::STATUS_SELESAI])
             ->where('category', Submission::CATEGORY_PROMOSI)
             ->sum('total_amount');
 
         $verifiedEntertainment = (int) (clone $baseQuery)
-            ->where('status', Submission::STATUS_TERVERIFIKASI)
+            ->whereIn('status', [Submission::STATUS_TERVERIFIKASI, Submission::STATUS_SELESAI])
             ->where('category', Submission::CATEGORY_ENTERTAINMENT)
             ->sum('total_amount');
 

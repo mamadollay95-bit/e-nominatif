@@ -12,6 +12,7 @@
         'draft' => 'Draft',
         'approval_queue' => 'Menunggu Approval',
         'terverifikasi' => 'Terverifikasi',
+        'selesai' => 'Selesai',
         'perlu_revisi' => 'Revisi',
     ];
 @endphp

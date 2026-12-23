@@ -573,6 +573,47 @@ class SubmissionController extends Controller
             ->with('status', "Nomor Verifikasi Pajak {$nvp} berhasil diterbitkan.");
     }
 
+    public function complete(Request $request, Submission $submission): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        if (! $user->canApproveOrReject()) {
+            abort(403);
+        }
+        if (! in_array($submission->status, [Submission::STATUS_TERVERIFIKASI, Submission::STATUS_SELESAI], true)) {
+            return back()->withErrors(['status' => 'Input akhir No. Voucher / BPH hanya dapat diproses setelah pengajuan Terverifikasi (NVP terbit).']);
+        }
+
+        $settings = SystemSetting::current();
+        $validated = $request->validate([
+            'voucher_mdax_no' => ['required', 'string', 'max:100'],
+        ], [
+            'voucher_mdax_no.required' => 'Nomor Voucher / BPH wajib diisi untuk menyelesaikan pengajuan.',
+        ]);
+
+        $voucherNo = trim($validated['voucher_mdax_no']);
+        $this->compliance->assertNoDuplicateKey('voucher_mdax_no', $voucherNo, $submission->id, $settings, 'Nomor Voucher / BPH', 'voucher_mdax_no');
+
+        $oldStatus = $submission->status;
+        $submission->update([
+            'voucher_mdax_no' => $voucherNo,
+            'status' => Submission::STATUS_SELESAI,
+            'completed_at' => $submission->completed_at ?? now(),
+        ]);
+
+        $this->compliance->recordHistory(
+            $submission,
+            $user,
+            $oldStatus === Submission::STATUS_SELESAI ? 'Memperbarui No. Voucher / BPH' : 'Menyelesaikan pengajuan (Input No. Voucher / BPH)',
+            $oldStatus,
+            Submission::STATUS_SELESAI,
+            "No. Voucher / BPH: {$voucherNo}"
+        );
+
+        return redirect()->route('submissions.show', $submission)
+            ->with('status', "Pengajuan {$submission->code} selesai dengan No. Voucher / BPH {$voucherNo}.");
+    }
+
     public function requestRevision(Request $request, Submission $submission): RedirectResponse
     {
         /** @var User $user */
@@ -652,8 +693,8 @@ class SubmissionController extends Controller
         if (! $user->canApproveOrReject()) {
             abort(403);
         }
-        if ($submission->status !== Submission::STATUS_TERVERIFIKASI) {
-            return back()->withErrors(['status' => 'Hanya pengajuan Terverifikasi yang dapat di-Void.']);
+        if (! in_array($submission->status, [Submission::STATUS_TERVERIFIKASI, Submission::STATUS_SELESAI], true)) {
+            return back()->withErrors(['status' => 'Hanya pengajuan Terverifikasi atau Selesai yang dapat di-Void.']);
         }
 
         $settings = SystemSetting::current();
@@ -665,6 +706,7 @@ class SubmissionController extends Controller
             'reason.required' => 'Alasan pembatalan (Void) wajib diisi.',
         ]);
 
+        $oldStatus = $submission->status;
         $submission->update([
             'status' => Submission::STATUS_DIBATALKAN,
             'void_reason' => trim($validated['reason']),
@@ -675,7 +717,7 @@ class SubmissionController extends Controller
             $submission,
             $user,
             'Membatalkan (Void) NVP',
-            Submission::STATUS_TERVERIFIKASI,
+            $oldStatus,
             Submission::STATUS_DIBATALKAN,
             trim($validated['reason'])
         );
