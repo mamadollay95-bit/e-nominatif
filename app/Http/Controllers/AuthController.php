@@ -22,14 +22,14 @@ class AuthController extends Controller
                 'name' => 'Budi Santoso',
                 'roleLabel' => 'User',
                 'department' => 'Commercial & Channel',
-                'desc' => 'Buat draft, unggah lampiran, ajukan ke CTXD',
+                'desc' => 'Buat & ajukan pengajuan nominatif',
             ],
             [
                 'email' => 'pic@example.test',
                 'name' => 'Sari Wulandari',
                 'roleLabel' => 'PIC CTXD',
                 'department' => 'Corporate Tax & Compliance',
-                'desc' => 'Alur 1 akun: validasi, approve & terbitkan NVP',
+                'desc' => 'Validasi, approval & terbit NVP',
             ],
         ];
 
