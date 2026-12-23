@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', ($submission ? "Edit {$submission->code}" : 'Buat Pengajuan').' — E-Nominatif')
+@section('container_class', 'max-w-full')
 
 @section('content')
 @php
@@ -61,7 +62,7 @@
             @method('PUT')
         @endif
 
-        <div class="lg:col-span-8 space-y-6">
+        <div class="lg:col-span-8">
             {{-- 1. Kategori & Data Umum --}}
             <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5">
                 <div>
@@ -116,13 +117,63 @@
                     </div>
                 </div>
             </div>
+        </div>
 
+        {{-- Top Right Sidebar: Readiness Summary & Actions --}}
+        <div class="lg:col-span-4 space-y-5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+                <h2 class="text-base font-bold text-[#142038]">Kesiapan Pengajuan</h2>
+
+                <div class="rounded-xl bg-slate-50 border border-slate-100 p-3.5">
+                    <div class="text-xs text-slate-500">Total Nilai Nominatif</div>
+                    <div class="text-2xl font-bold text-[#142038] tabular-nums mt-0.5" x-text="formatRupiah(totalAmount())"></div>
+                    <div class="text-xs text-slate-500 mt-1"><span x-text="recipients.length"></span> baris penerima</div>
+                </div>
+
+                <ul class="space-y-2 text-xs">
+                    <li class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold"
+                              :class="kasMerahNo.trim() !== '' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-500'">✓</span>
+                        <span>No. Kas Merah terisi</span>
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold"
+                              :class="totalAmount() > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-500'">✓</span>
+                        <span>Daftar nominatif bernilai &gt; Rp 0</span>
+                    </li>
+                    <li class="flex items-center gap-2" x-show="category === 'promosi' && strictTaxId">
+                        <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold"
+                              :class="allTaxIdsValid() ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'">✓</span>
+                        <span>NPWP/NIK 15–16 digit (Promosi)</span>
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold"
+                              :class="hasProofAttachment() ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'">✓</span>
+                        <span>Min. 1 Invoice / Surat Pengantar</span>
+                    </li>
+                </ul>
+
+                <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                    <button type="submit" name="submit_immediately" value="1"
+                            class="w-full py-2.5 px-4 rounded-lg bg-[#C21833] hover:bg-[#A6132A] text-white text-sm font-semibold transition-colors cursor-pointer">
+                        Simpan &amp; Ajukan ke CTXD
+                    </button>
+                    <button type="submit" name="submit_immediately" value="0"
+                            class="w-full py-2.5 px-4 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-colors cursor-pointer">
+                        Simpan sebagai Draft
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        {{-- Full-Width Section 2 & 3 --}}
+        <div class="lg:col-span-12 space-y-6">
             {{-- 2. Daftar Nominatif & CSV Import --}}
             <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="text-base font-bold text-[#142038]">2. Daftar Nominatif Penerima</h2>
-                        <p class="text-xs text-slate-500">Isi tabel langsung atau impor dari template CSV resmi pajak.</p>
+                        <p class="text-xs text-slate-500">Isi tabel langsung atau impor dari template CSV/Excel resmi pajak.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <a :href="'/submissions/template/' + category"
@@ -146,67 +197,67 @@
 
                 {{-- Promosi Table --}}
                 <div x-show="category === 'promosi'" class="overflow-x-auto border border-slate-200 rounded-xl">
-                    <table class="min-w-[1050px] w-full text-xs divide-y divide-slate-200">
+                    <table class="min-w-[1000px] w-full text-xs divide-y divide-slate-200">
                         <thead class="bg-slate-50 text-slate-600 font-semibold">
                             <tr>
-                                <th class="px-2.5 py-2 text-left">#</th>
-                                <th class="px-2.5 py-2 text-left">Identitas (NPWP/NIK) *</th>
-                                <th class="px-2.5 py-2 text-left">Nama Penerima *</th>
-                                <th class="px-2.5 py-2 text-left">Alamat *</th>
-                                <th class="px-2.5 py-2 text-left">Tanggal *</th>
-                                <th class="px-2.5 py-2 text-left">Bentuk &amp; Jenis Biaya *</th>
-                                <th class="px-2.5 py-2 text-right">Nilai (Rp) *</th>
-                                <th class="px-2.5 py-2 text-right">PPh Dipotong</th>
-                                <th class="px-2.5 py-2 text-left">No. Bupot</th>
-                                <th class="px-2.5 py-2 text-left">Keterangan</th>
-                                <th class="px-2.5 py-2"></th>
+                                <th class="px-2 py-2 text-left w-8">#</th>
+                                <th class="px-2 py-2 text-left min-w-[140px]">Identitas (NPWP/NIK) *</th>
+                                <th class="px-2 py-2 text-left min-w-[150px]">Nama Penerima *</th>
+                                <th class="px-2 py-2 text-left min-w-[170px]">Alamat *</th>
+                                <th class="px-2 py-2 text-left w-32">Tanggal *</th>
+                                <th class="px-2 py-2 text-left min-w-[170px]">Bentuk &amp; Jenis Biaya *</th>
+                                <th class="px-2 py-2 text-right min-w-[115px]">Nilai (Rp) *</th>
+                                <th class="px-2 py-2 text-right min-w-[100px]">PPh Dipotong</th>
+                                <th class="px-2 py-2 text-left min-w-[110px]">No. Bupot</th>
+                                <th class="px-2 py-2 text-left min-w-[140px]">Keterangan</th>
+                                <th class="px-2 py-2 w-8"></th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
                             <template x-for="(row, idx) in recipients" :key="idx">
                                 <tr class="align-top">
-                                    <td class="px-2.5 py-2 font-mono text-slate-500" x-text="idx + 1"></td>
-                                    <td class="px-2 py-1.5">
+                                    <td class="px-2 py-2 font-mono text-slate-500" x-text="idx + 1"></td>
+                                    <td class="px-1.5 py-1.5">
                                         <input type="text" :name="`recipients[${idx}][identitas]`" x-model="row.identitas" :disabled="category !== 'promosi'"
-                                               placeholder="15–16 digit" class="w-36 rounded border border-slate-300 px-2 py-1 font-mono">
+                                               placeholder="15–16 digit" class="w-full rounded border border-slate-300 px-2 py-1 font-mono">
                                     </td>
-                                    <td class="px-2 py-1.5">
+                                    <td class="px-1.5 py-1.5">
                                         <input type="text" :name="`recipients[${idx}][nama_penerima]`" x-model="row.nama_penerima" :disabled="category !== 'promosi'"
-                                               placeholder="Nama vendor/penerima" class="w-40 rounded border border-slate-300 px-2 py-1">
+                                               placeholder="Nama vendor/penerima" class="w-full rounded border border-slate-300 px-2 py-1">
                                     </td>
-                                    <td class="px-2 py-1.5">
+                                    <td class="px-1.5 py-1.5">
                                         <input type="text" :name="`recipients[${idx}][alamat]`" x-model="row.alamat" :disabled="category !== 'promosi'"
-                                               placeholder="Alamat lengkap" class="w-44 rounded border border-slate-300 px-2 py-1">
+                                               placeholder="Alamat lengkap" class="w-full rounded border border-slate-300 px-2 py-1">
                                     </td>
-                                    <td class="px-2 py-1.5">
+                                    <td class="px-1.5 py-1.5">
                                         <input type="date" :name="`recipients[${idx}][tanggal]`" x-model="row.tanggal" :disabled="category !== 'promosi'"
-                                               class="w-32 rounded border border-slate-300 px-2 py-1">
+                                               class="w-full rounded border border-slate-300 px-2 py-1">
                                     </td>
-                                    <td class="px-2 py-1.5">
+                                    <td class="px-1.5 py-1.5">
                                         <select :name="`recipients[${idx}][bentuk_jenis_biaya]`" x-model="row.bentuk_jenis_biaya" :disabled="category !== 'promosi'"
-                                                class="w-48 rounded border border-slate-300 px-2 py-1 bg-white">
+                                                class="w-full rounded border border-slate-300 px-2 py-1 bg-white">
                                             @foreach($promosiTypes as $type)
                                                 <option value="{{ $type }}">{{ $type }}</option>
                                             @endforeach
                                         </select>
                                     </td>
-                                    <td class="px-2 py-1.5">
+                                    <td class="px-1.5 py-1.5">
                                         <input type="number" min="0" :name="`recipients[${idx}][nominal]`" x-model.number="row.nominal" :disabled="category !== 'promosi'"
-                                               class="w-28 rounded border border-slate-300 px-2 py-1 text-right tabular-nums">
+                                               class="w-full rounded border border-slate-300 px-2 py-1 text-right tabular-nums">
                                     </td>
-                                    <td class="px-2 py-1.5">
+                                    <td class="px-1.5 py-1.5">
                                         <input type="number" min="0" :name="`recipients[${idx}][pph_dipotong]`" x-model.number="row.pph_dipotong" :disabled="category !== 'promosi'"
-                                               class="w-24 rounded border border-slate-300 px-2 py-1 text-right tabular-nums">
+                                               class="w-full rounded border border-slate-300 px-2 py-1 text-right tabular-nums">
                                     </td>
-                                    <td class="px-2 py-1.5">
+                                    <td class="px-1.5 py-1.5">
                                         <input type="text" :name="`recipients[${idx}][nomor_bupot]`" x-model="row.nomor_bupot" :disabled="category !== 'promosi'"
-                                               placeholder="Opsional" class="w-28 rounded border border-slate-300 px-2 py-1 font-mono">
+                                               placeholder="Opsional" class="w-full rounded border border-slate-300 px-2 py-1 font-mono">
                                     </td>
-                                    <td class="px-2 py-1.5">
+                                    <td class="px-1.5 py-1.5">
                                         <input type="text" :name="`recipients[${idx}][keterangan]`" x-model="row.keterangan" :disabled="category !== 'promosi'"
-                                               class="w-36 rounded border border-slate-300 px-2 py-1">
+                                               class="w-full rounded border border-slate-300 px-2 py-1">
                                     </td>
-                                    <td class="px-2 py-1.5 text-center">
+                                    <td class="px-1.5 py-1.5 text-center">
                                         <button type="button" @click="removeRow(idx)" x-show="recipients.length > 1"
                                                 class="text-red-600 hover:text-red-800 font-semibold px-1.5 py-1 cursor-pointer">×</button>
                                     </td>
@@ -218,72 +269,72 @@
 
                 {{-- Entertainment Table --}}
                 <div x-show="category === 'entertainment'" x-cloak class="overflow-x-auto border border-slate-200 rounded-xl">
-                    <table class="min-w-[1150px] w-full text-xs divide-y divide-slate-200">
+                    <table class="min-w-[1100px] w-full text-xs divide-y divide-slate-200">
                         <thead class="bg-slate-50 text-slate-600 font-semibold">
                             <tr>
-                                <th class="px-2.5 py-2 text-left">#</th>
-                                <th class="px-2.5 py-2 text-left">Tanggal *</th>
-                                <th class="px-2.5 py-2 text-left">Tempat *</th>
-                                <th class="px-2.5 py-2 text-left">Alamat *</th>
-                                <th class="px-2.5 py-2 text-left">Jenis *</th>
-                                <th class="px-2.5 py-2 text-right">Nilai (Rp) *</th>
-                                <th class="px-2.5 py-2 text-left">Nama Relasi *</th>
-                                <th class="px-2.5 py-2 text-left">Jabatan</th>
-                                <th class="px-2.5 py-2 text-left">Nama Perusahaan *</th>
-                                <th class="px-2.5 py-2 text-left">Jenis Usaha</th>
-                                <th class="px-2.5 py-2 text-left">Catatan</th>
-                                <th class="px-2.5 py-2"></th>
+                                <th class="px-2 py-2 text-left w-8">#</th>
+                                <th class="px-2 py-2 text-left w-32">Tanggal *</th>
+                                <th class="px-2 py-2 text-left min-w-[130px]">Tempat *</th>
+                                <th class="px-2 py-2 text-left min-w-[150px]">Alamat *</th>
+                                <th class="px-2 py-2 text-left min-w-[150px]">Jenis *</th>
+                                <th class="px-2 py-2 text-right min-w-[110px]">Nilai (Rp) *</th>
+                                <th class="px-2 py-2 text-left min-w-[130px]">Nama Relasi *</th>
+                                <th class="px-2 py-2 text-left min-w-[110px]">Jabatan</th>
+                                <th class="px-2 py-2 text-left min-w-[140px]">Nama Perusahaan *</th>
+                                <th class="px-2 py-2 text-left min-w-[120px]">Jenis Usaha</th>
+                                <th class="px-2 py-2 text-left min-w-[130px]">Catatan</th>
+                                <th class="px-2 py-2 w-8"></th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
                             <template x-for="(row, idx) in recipients" :key="idx">
                                 <tr class="align-top">
-                                    <td class="px-2.5 py-2 font-mono text-slate-500" x-text="idx + 1"></td>
-                                    <td class="px-2 py-1.5">
+                                    <td class="px-2 py-2 font-mono text-slate-500" x-text="idx + 1"></td>
+                                    <td class="px-1.5 py-1.5">
                                         <input type="date" :name="`recipients[${idx}][tanggal]`" x-model="row.tanggal" :disabled="category !== 'entertainment'"
-                                               class="w-32 rounded border border-slate-300 px-2 py-1">
+                                               class="w-full rounded border border-slate-300 px-2 py-1">
                                     </td>
-                                    <td class="px-2 py-1.5">
+                                    <td class="px-1.5 py-1.5">
                                         <input type="text" :name="`recipients[${idx}][tempat]`" x-model="row.tempat" :disabled="category !== 'entertainment'"
-                                               placeholder="Nama lokasi/toko" class="w-36 rounded border border-slate-300 px-2 py-1">
+                                               placeholder="Nama lokasi/toko" class="w-full rounded border border-slate-300 px-2 py-1">
                                     </td>
-                                    <td class="px-2 py-1.5">
+                                    <td class="px-1.5 py-1.5">
                                         <input type="text" :name="`recipients[${idx}][alamat]`" x-model="row.alamat" :disabled="category !== 'entertainment'"
-                                               placeholder="Alamat tempat" class="w-40 rounded border border-slate-300 px-2 py-1">
+                                               placeholder="Alamat tempat" class="w-full rounded border border-slate-300 px-2 py-1">
                                     </td>
-                                    <td class="px-2 py-1.5">
+                                    <td class="px-1.5 py-1.5">
                                         <select :name="`recipients[${idx}][jenis]`" x-model="row.jenis" :disabled="category !== 'entertainment'"
-                                                class="w-44 rounded border border-slate-300 px-2 py-1 bg-white">
+                                                class="w-full rounded border border-slate-300 px-2 py-1 bg-white">
                                             @foreach($entertainmentTypes as $type)
                                                 <option value="{{ $type }}">{{ $type }}</option>
                                             @endforeach
                                         </select>
                                     </td>
-                                    <td class="px-2 py-1.5">
+                                    <td class="px-1.5 py-1.5">
                                         <input type="number" min="0" :name="`recipients[${idx}][nominal]`" x-model.number="row.nominal" :disabled="category !== 'entertainment'"
-                                               class="w-28 rounded border border-slate-300 px-2 py-1 text-right tabular-nums">
+                                               class="w-full rounded border border-slate-300 px-2 py-1 text-right tabular-nums">
                                     </td>
-                                    <td class="px-2 py-1.5">
+                                    <td class="px-1.5 py-1.5">
                                         <input type="text" :name="`recipients[${idx}][nama_relasi]`" x-model="row.nama_relasi" :disabled="category !== 'entertainment'"
-                                               class="w-36 rounded border border-slate-300 px-2 py-1">
+                                               class="w-full rounded border border-slate-300 px-2 py-1">
                                     </td>
-                                    <td class="px-2 py-1.5">
+                                    <td class="px-1.5 py-1.5">
                                         <input type="text" :name="`recipients[${idx}][jabatan]`" x-model="row.jabatan" :disabled="category !== 'entertainment'"
-                                               class="w-32 rounded border border-slate-300 px-2 py-1">
+                                               class="w-full rounded border border-slate-300 px-2 py-1">
                                     </td>
-                                    <td class="px-2 py-1.5">
+                                    <td class="px-1.5 py-1.5">
                                         <input type="text" :name="`recipients[${idx}][nama_perusahaan]`" x-model="row.nama_perusahaan" :disabled="category !== 'entertainment'"
-                                               class="w-40 rounded border border-slate-300 px-2 py-1">
+                                               class="w-full rounded border border-slate-300 px-2 py-1">
                                     </td>
-                                    <td class="px-2 py-1.5">
+                                    <td class="px-1.5 py-1.5">
                                         <input type="text" :name="`recipients[${idx}][jenis_usaha]`" x-model="row.jenis_usaha" :disabled="category !== 'entertainment'"
-                                               class="w-32 rounded border border-slate-300 px-2 py-1">
+                                               class="w-full rounded border border-slate-300 px-2 py-1">
                                     </td>
-                                    <td class="px-2 py-1.5">
+                                    <td class="px-1.5 py-1.5">
                                         <input type="text" :name="`recipients[${idx}][keterangan]`" x-model="row.keterangan" :disabled="category !== 'entertainment'"
-                                               class="w-36 rounded border border-slate-300 px-2 py-1">
+                                               class="w-full rounded border border-slate-300 px-2 py-1">
                                     </td>
-                                    <td class="px-2 py-1.5 text-center">
+                                    <td class="px-1.5 py-1.5 text-center">
                                         <button type="button" @click="removeRow(idx)" x-show="recipients.length > 1"
                                                 class="text-red-600 hover:text-red-800 font-semibold px-1.5 py-1 cursor-pointer">×</button>
                                     </td>
@@ -338,52 +389,21 @@
                                class="w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:bg-slate-600 file:text-white file:text-xs">
                     </div>
                 </div>
-            </div>
-        </div>
 
-        {{-- Right Sidebar: Readiness Summary & Actions --}}
-        <div class="lg:col-span-4 space-y-5 lg:sticky lg:top-22">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
-                <h2 class="text-base font-bold text-[#142038]">Kesiapan Pengajuan</h2>
-
-                <div class="rounded-xl bg-slate-50 border border-slate-100 p-3.5">
-                    <div class="text-xs text-slate-500">Total Nilai Nominatif</div>
-                    <div class="text-2xl font-bold text-[#142038] tabular-nums mt-0.5" x-text="formatRupiah(totalAmount())"></div>
-                    <div class="text-xs text-slate-500 mt-1"><span x-text="recipients.length"></span> baris penerima</div>
-                </div>
-
-                <ul class="space-y-2 text-xs">
-                    <li class="flex items-center gap-2">
-                        <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold"
-                              :class="kasMerahNo.trim() !== '' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-500'">✓</span>
-                        <span>No. Kas Merah terisi</span>
-                    </li>
-                    <li class="flex items-center gap-2">
-                        <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold"
-                              :class="totalAmount() > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-500'">✓</span>
-                        <span>Daftar nominatif bernilai &gt; Rp 0</span>
-                    </li>
-                    <li class="flex items-center gap-2" x-show="category === 'promosi' && strictTaxId">
-                        <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold"
-                              :class="allTaxIdsValid() ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'">✓</span>
-                        <span>NPWP/NIK 15–16 digit (Promosi)</span>
-                    </li>
-                    <li class="flex items-center gap-2">
-                        <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold"
-                              :class="hasProofAttachment() ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'">✓</span>
-                        <span>Min. 1 Invoice / Surat Pengantar</span>
-                    </li>
-                </ul>
-
-                <div class="pt-3 border-t border-slate-100 space-y-2.5">
-                    <button type="submit" name="submit_immediately" value="1"
-                            class="w-full py-2.5 px-4 rounded-lg bg-[#C21833] hover:bg-[#A6132A] text-white text-sm font-semibold transition-colors cursor-pointer">
-                        Simpan &amp; Ajukan ke CTXD
-                    </button>
-                    <button type="submit" name="submit_immediately" value="0"
-                            class="w-full py-2.5 px-4 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-colors cursor-pointer">
-                        Simpan sebagai Draft
-                    </button>
+                <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="text-xs text-slate-500">
+                        Total Nominatif: <strong class="text-[#142038] tabular-nums" x-text="formatRupiah(totalAmount())"></strong> (<span x-text="recipients.length"></span> baris)
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="submit" name="submit_immediately" value="0"
+                                class="py-2 px-4 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-colors cursor-pointer">
+                            Simpan sebagai Draft
+                        </button>
+                        <button type="submit" name="submit_immediately" value="1"
+                                class="py-2 px-5 rounded-lg bg-[#C21833] hover:bg-[#A6132A] text-white text-sm font-semibold transition-colors cursor-pointer">
+                            Simpan &amp; Ajukan ke CTXD
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>

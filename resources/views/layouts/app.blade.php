@@ -13,7 +13,7 @@
 <body class="min-h-screen flex flex-col bg-[#F6F7F9] text-slate-900">
 @auth
 <header class="sticky top-0 z-40 bg-white border-b border-slate-200 no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+    <div class="@yield('container_class', 'max-w-7xl') mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {{-- Zone 1: Brand --}}
         <a href="{{ route('dashboard') }}" class="flex items-center gap-3 shrink-0">
             <div class="w-9 h-9 rounded-lg bg-[#142038] flex items-center justify-center text-white font-bold text-sm tracking-tight shadow-xs">
@@ -81,7 +81,7 @@
 @endauth
 
 <main class="flex-1">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="@yield('container_class', 'max-w-7xl') mx-auto px-4 sm:px-6 lg:px-8 py-6">
         @if(session('status'))
             <div class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 flex items-start justify-between gap-3 no-print">
                 <div class="flex items-center gap-2.5">
@@ -109,7 +109,7 @@
 </main>
 
 <footer class="border-t border-slate-200 bg-white py-4 text-xs text-slate-500 no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+    <div class="@yield('container_class', 'max-w-7xl') mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
         <div>E-Nominatif — Verifikasi Biaya Promosi (PMK-02/PMK.03/2010) &amp; Entertainment (SE-27/PJ.22/1986)</div>
         <div>Corporate Tax &amp; Compliance (CTXD)</div>
     </div>
