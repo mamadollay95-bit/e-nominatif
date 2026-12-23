@@ -45,7 +45,12 @@ class ENominatifTest extends TestCase
             ->assertSee('Terverifikasi')
             ->assertSee('Revisi')
             ->assertSee('Nominal Terverifikasi vs Nilai TB')
-            ->assertDontSee('Aktivitas Terbaru');
+            ->assertDontSee('Aktivitas Terbaru')
+            ->assertDontSee('Buat Pengajuan');
+
+        // PIC CTXD cannot access submission creation routes
+        $this->get('/submissions/create')->assertStatus(403);
+        $this->post('/submissions', [])->assertStatus(403);
     }
 
     public function test_inactive_user_cannot_login(): void

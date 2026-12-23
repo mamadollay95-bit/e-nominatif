@@ -77,7 +77,7 @@ class User extends Authenticatable
 
     public function canCreateOrEdit(): bool
     {
-        return ! $this->isUnitHead();
+        return in_array($this->role, [self::ROLE_USER, self::ROLE_ADMIN], true);
     }
 
     public function canValidate(): bool

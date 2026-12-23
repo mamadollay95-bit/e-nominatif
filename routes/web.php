@@ -26,8 +26,8 @@ Route::middleware(['auth', 'role'])->group(function () {
     Route::get('/submissions/export', [SubmissionController::class, 'export'])->name('submissions.export');
     Route::get('/submissions/template/{category}', [SubmissionController::class, 'downloadTemplate'])->name('submissions.template');
 
-    // Submissions Write Routes (forbidden for Unit Head read-only role)
-    Route::middleware('role:user,pic,approver,admin')->group(function () {
+    // Submissions Write Routes (only User submitter and Admin)
+    Route::middleware('role:user,admin')->group(function () {
         Route::post('/submissions/import-csv', [SubmissionController::class, 'importCsv'])->name('submissions.import-csv');
         Route::get('/submissions/create', [SubmissionController::class, 'create'])->name('submissions.create');
         Route::post('/submissions', [SubmissionController::class, 'store'])->name('submissions.store');
